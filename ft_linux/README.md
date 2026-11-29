@@ -111,23 +111,6 @@ bash scripts/08-final-checks.sh <student_login>
 | RAM | 4 GB |
 | CPU cores | 2+ (more = faster compilation) |
 
-## Project requirements checklist
-
-- [x] Kernel version >= 4.0
-- [ ] Kernel version string contains student login
-- [ ] Kernel sources in `/usr/src/kernel-$(version)`
-- [ ] Kernel binary: `/boot/vmlinuz-<version>-<login>`
-- [ ] Hostname = student login
-- [ ] At least 3 partitions: `/`, `/boot`, swap
-- [ ] Bootloader (GRUB) works
-- [ ] Device manager (eudev/udev) works
-- [ ] Init system (SysVinit or systemd)
-- [ ] FHS-compliant filesystem hierarchy
-- [ ] Internet connectivity
-- [ ] All mandatory packages installed
-- [ ] Can download source code (wget/curl)
-- [ ] System boots and is stable
-
 ## Submission
 
 ```bash
