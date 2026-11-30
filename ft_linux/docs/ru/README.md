@@ -7,5 +7,6 @@
 
 ## Связанные файлы
 
+- [Linux From Scratch](https://www.linuxfromscratch.org/lfs/view/stable/) — оригинал учебника LFS
 - [README.md](../../README.md) — быстрый старт проекта
 - [English documentation](../en/README.md) — техническая документация на английском
