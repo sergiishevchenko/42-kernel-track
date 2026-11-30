@@ -12,7 +12,7 @@ Each project lives in its own directory and has its own `README.md` with details
 
 ## Projects
 
-### 🐧 Linux
+### 🐧 Linux From Scratch (LFS)
 
 <table>
   <tr>
