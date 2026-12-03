@@ -51,4 +51,11 @@ if [ -f "$CONFIGS/ifconfig.eth0" ]; then
     apply_file "$CONFIGS/ifconfig.eth0" "$TARGET_ROOT/etc/sysconfig/ifconfig.eth0"
 fi
 
+if [ -f "$CONFIGS/xinitrc" ]; then
+    mkdir -pv "$TARGET_ROOT/etc/X11/xinit" "$TARGET_ROOT/root"
+    apply_file "$CONFIGS/xinitrc" "$TARGET_ROOT/etc/X11/xinit/xinitrc"
+    apply_file "$CONFIGS/xinitrc" "$TARGET_ROOT/root/.xinitrc"
+    chmod 755 "$TARGET_ROOT/etc/X11/xinit/xinitrc" "$TARGET_ROOT/root/.xinitrc"
+fi
+
 log "Configs applied. Review device names in /etc/fstab if needed."
