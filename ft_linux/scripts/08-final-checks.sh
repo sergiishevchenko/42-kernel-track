@@ -108,6 +108,20 @@ for cmd in bash gcc make ld bison flex gawk grep sed tar gzip xz patch less vim 
 done
 
 echo ""
+echo "--- Bonus (Xorg + dwm) ---"
+check_warn "Xorg installed" "$(command -v Xorg &>/dev/null; echo $?)"
+check_warn "dwm installed" "$(command -v dwm &>/dev/null; echo $?)"
+check_warn "xterm installed" "$(command -v xterm &>/dev/null; echo $?)"
+if command -v startx &>/dev/null; then
+    check_warn "startx installed" "0"
+elif command -v xinit &>/dev/null; then
+    check_warn "xinit installed" "0"
+else
+    check_warn "startx/xinit installed" "1"
+fi
+check_warn "root .xinitrc present" "$([ -f /root/.xinitrc ] && echo 0 || echo 1)"
+
+echo ""
 echo "============================================"
 echo -e "  Results: ${GREEN}${PASS} passed${NC}, ${RED}${FAIL} failed${NC}, ${YELLOW}${WARN} warnings${NC}"
 echo "============================================"
