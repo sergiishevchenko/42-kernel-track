@@ -3,7 +3,8 @@
 Проект по разработке Linux kernel (42), основан на [Eudyptula Challenge](http://eudyptula-challenge.org/).
 
 Общий гайд по запуску на ft_linux: [GUIDE.md](GUIDE.md).  
-Сабджект: [en.subject.pdf](../en.subject.pdf).
+Сабджект: [en.subject.pdf](../en.subject.pdf).  
+English notes: [../en/README.md](../en/README.md).
 
 ## Задания
 
