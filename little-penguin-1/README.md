@@ -5,7 +5,8 @@ Linux kernel development project (42). Login: `sshevche`.
 All kernel and module work runs on **ft_linux** (LFS in UTM), as required by
 the subject. The Mac is only used for editing, git and committing.
 
-Step-by-step guide (Russian): [docs/ru/GUIDE.md](docs/ru/GUIDE.md).
+Docs (Russian): [docs/ru/README.md](docs/ru/README.md) — per-assignment notes.  
+Step-by-step on ft_linux: [docs/ru/GUIDE.md](docs/ru/GUIDE.md).
 
 ## Quick reference
 
