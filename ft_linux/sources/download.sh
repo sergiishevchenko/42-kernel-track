@@ -3,8 +3,20 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SOURCES_DIR="$SCRIPT_DIR"
-WGET_LIST="$SCRIPT_DIR/wget-list.txt"
-MD5SUMS="$SCRIPT_DIR/md5sums.txt"
+
+MODE="mandatory"
+if [ "${1:-}" = "--bonus" ]; then
+    MODE="bonus"
+    shift
+fi
+
+if [ "$MODE" = "bonus" ]; then
+    WGET_LIST="$SCRIPT_DIR/bonus-wget-list.txt"
+    MD5SUMS="$SCRIPT_DIR/bonus-md5sums.txt"
+else
+    WGET_LIST="$SCRIPT_DIR/wget-list.txt"
+    MD5SUMS="$SCRIPT_DIR/md5sums.txt"
+fi
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -23,7 +35,7 @@ if ! command -v wget &>/dev/null; then
 fi
 
 if [ ! -f "$WGET_LIST" ]; then
-    error "wget-list.txt not found at $WGET_LIST"
+    error "wget list not found at $WGET_LIST"
     exit 1
 fi
 
@@ -32,11 +44,13 @@ CURRENT=0
 FAILED=0
 FAILED_NAMES=()
 
+log "Mode: $MODE"
 log "Downloading $TOTAL packages to $SOURCES_DIR"
 echo ""
 
 while IFS= read -r url; do
     [ -z "$url" ] && continue
+    [[ "$url" =~ ^# ]] && continue
     CURRENT=$((CURRENT + 1))
     FILENAME=$(basename "$url")
 
@@ -68,12 +82,25 @@ fi
 
 if [ -f "$MD5SUMS" ]; then
     echo ""
-    log "Verifying checksums..."
+    log "Verifying known checksums from $(basename "$MD5SUMS")..."
     pushd "$SOURCES_DIR" > /dev/null
-    if md5sum -c "$MD5SUMS" 2>/dev/null; then
-        log "All checksums verified!"
+    MISSING=0
+    while read -r hash name; do
+        [ -z "${name:-}" ] && continue
+        if [ ! -f "$name" ]; then
+            continue
+        fi
+        if echo "$hash  $name" | md5sum -c - >/dev/null 2>&1; then
+            echo -e "  ${GREEN}OK${NC}  $name"
+        else
+            echo -e "  ${RED}FAIL${NC}  $name"
+            MISSING=$((MISSING + 1))
+        fi
+    done < "$MD5SUMS"
+    if [ "$MISSING" -eq 0 ]; then
+        log "Checksum verification finished."
     else
-        warn "Some checksums failed (missing files also count as failed)."
+        warn "$MISSING checksum mismatch(es)."
     fi
     popd > /dev/null
 fi
