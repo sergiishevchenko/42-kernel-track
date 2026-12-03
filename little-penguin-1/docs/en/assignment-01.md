@@ -49,3 +49,8 @@ dmesg | tail -1
 sudo rmmod main
 dmesg | tail -1
 ```
+
+## Scripts
+
+- [`scripts/build-all-modules.sh`](SCRIPTS.md#build-all-modulessh) — builds this and the other modules.
+- [`scripts/test-module.sh assignment-01`](SCRIPTS.md#test-modulesh) — `insmod` / `rmmod` + last `dmesg` lines.

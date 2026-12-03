@@ -34,3 +34,8 @@ uname -r
 # в версии должен быть LOCALVERSION_AUTO-суффикс из git
 zgrep -i localversion /proc/config.gz 2>/dev/null || grep LOCALVERSION_AUTO assignment-00/.config
 ```
+
+## Скрипты
+
+- [`scripts/build-kernel.sh torvalds`](SCRIPTS.md#build-kernelsh) — клонирует дерево Линуса, собирает, ставит, добавляет GRUB.
+- [`assignment-00/collect.sh`](SCRIPTS.md#assignment-00collectsh--assignment-02collectsh--assignment-06collectsh) — после reboot пишет `.config` и `kern.log`, только если `uname -r` совпал.

@@ -38,3 +38,7 @@ assignment-07/proof.sh
 ## На защите
 
 Показать три файла, login через `id`, растущие `jiffies`, запись/чтение `foo`.
+
+## Скрипты
+
+- [`assignment-07/proof.sh`](SCRIPTS.md#assignment-07proofsh) — mount debugfs, тесты `id`/`jiffies`/`foo`, пишет `proof.log`.

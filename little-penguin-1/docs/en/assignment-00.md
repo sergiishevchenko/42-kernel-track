@@ -34,3 +34,8 @@ uname -r
 # LOCALVERSION_AUTO suffix from git should appear
 zgrep -i localversion /proc/config.gz 2>/dev/null || grep LOCALVERSION_AUTO assignment-00/.config
 ```
+
+## Scripts
+
+- [`scripts/build-kernel.sh torvalds`](SCRIPTS.md#build-kernelsh) — clone Linus’s tree, build, install, add GRUB entry.
+- [`assignment-00/collect.sh`](SCRIPTS.md#assignment-00collectsh--assignment-02collectsh--assignment-06collectsh) — after reboot writes `.config` and `kern.log` only if `uname -r` matches.

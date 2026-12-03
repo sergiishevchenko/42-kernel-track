@@ -32,3 +32,8 @@ assignment-06/collect.sh
 uname -r
 # версия должна отражать next-сборку
 ```
+
+## Скрипты
+
+- [`scripts/build-kernel.sh linux-next`](SCRIPTS.md#build-kernelsh) — клон/сборка linux-next + GRUB.
+- [`assignment-06/collect.sh`](SCRIPTS.md#assignment-00collectsh--assignment-02collectsh--assignment-06collectsh) — после reboot пишет `kern.log`.

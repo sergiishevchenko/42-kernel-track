@@ -40,3 +40,7 @@ cat /dev/fortytwo
 ## At evaluation
 
 Show `/dev/fortytwo`, a successful write of the login, and an error on wrong data.
+
+## Scripts
+
+- [`assignment-05/proof.sh`](SCRIPTS.md#assignment-05proofsh) — tests `/dev/fortytwo` as user `penguin`, writes `proof.log`.

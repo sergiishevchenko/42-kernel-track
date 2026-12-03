@@ -42,3 +42,8 @@ cat /proc/mymounts
 # сравнить с mount / findmnt
 sudo rmmod main
 ```
+
+## Скрипты
+
+- [`scripts/build-all-modules.sh`](SCRIPTS.md#build-all-modulessh) — собирает и этот модуль.
+- [`scripts/test-module.sh assignment-09`](SCRIPTS.md#test-modulesh) — load/unload; `/proc/mymounts` смотри вручную через `cat`.

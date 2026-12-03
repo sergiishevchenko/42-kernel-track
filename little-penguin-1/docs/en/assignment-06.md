@@ -32,3 +32,8 @@ Do not delete the linux-next directory — the subject says you will need it aga
 uname -r
 # version should reflect a next build
 ```
+
+## Scripts
+
+- [`scripts/build-kernel.sh linux-next`](SCRIPTS.md#build-kernelsh) — clone/build linux-next + GRUB.
+- [`assignment-06/collect.sh`](SCRIPTS.md#assignment-00collectsh--assignment-02collectsh--assignment-06collectsh) — after reboot writes `kern.log`.

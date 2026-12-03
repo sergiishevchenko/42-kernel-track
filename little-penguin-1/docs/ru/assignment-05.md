@@ -40,3 +40,7 @@ cat /dev/fortytwo
 ## На защите
 
 Показать `/dev/fortytwo`, успешный write логина и ошибку на неверных данных.
+
+## Скрипты
+
+- [`assignment-05/proof.sh`](SCRIPTS.md#assignment-05proofsh) — тесты `/dev/fortytwo` от пользователя `penguin`, пишет `proof.log`.

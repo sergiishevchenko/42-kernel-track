@@ -39,3 +39,7 @@ echo -n hello | sudo tee /dev/reverse
 cat /dev/reverse
 # olleh
 ```
+
+## Скрипты
+
+Отдельного скрипта нет: сдаётся `fixed.c`. Для ручной проверки собери как модуль с Makefile из соседнего задания.

@@ -45,3 +45,8 @@ assignment-04/proof.sh
 ## На защите
 
 Подключить USB-клавиатуру (или эмуляцию) и показать в `dmesg` / `lsmod`, что `main` загрузился без ручного `insmod`.
+
+## Скрипты
+
+- [`assignment-04/proof.sh`](SCRIPTS.md#assignment-04proofsh) — установка модуля + udev, hotplug USB-клавиатуры, пишет `proof.log`.
+- [`scripts/build-all-modules.sh`](SCRIPTS.md#build-all-modulessh) — только сборка без proof.

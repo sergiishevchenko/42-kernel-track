@@ -6,6 +6,7 @@ All kernel and module work runs on **ft_linux** (LFS in UTM), as required by
 the subject. The Mac is only used for editing, git and committing.
 
 Docs: [docs/en/README.md](docs/en/README.md) (EN) · [docs/ru/README.md](docs/ru/README.md) (RU) — per-assignment notes.  
+Scripts explained: [docs/en/SCRIPTS.md](docs/en/SCRIPTS.md) · [docs/ru/SCRIPTS.md](docs/ru/SCRIPTS.md).  
 Step-by-step on ft_linux: [docs/ru/GUIDE.md](docs/ru/GUIDE.md).
 
 ## Quick reference

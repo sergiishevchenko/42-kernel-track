@@ -45,3 +45,8 @@ assignment-04/proof.sh
 ## At evaluation
 
 Plug in a USB keyboard (or emulated one) and show in `dmesg` / `lsmod` that `main` loaded without a manual `insmod`.
+
+## Scripts
+
+- [`assignment-04/proof.sh`](SCRIPTS.md#assignment-04proofsh) — install module + udev, USB keyboard hotplug, writes `proof.log`.
+- [`scripts/build-all-modules.sh`](SCRIPTS.md#build-all-modulessh) — build only, no proof.

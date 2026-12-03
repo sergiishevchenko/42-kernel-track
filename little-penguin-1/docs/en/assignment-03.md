@@ -26,3 +26,7 @@ The subject sample was broken in style and loop logic. In `fixed.c`:
 ## At evaluation
 
 You can run `scripts/checkpatch.pl` from a kernel tree against `fixed.c`.
+
+## Scripts
+
+No project script: turn in `fixed.c`. Style can be checked with `scripts/checkpatch.pl` from a kernel tree.

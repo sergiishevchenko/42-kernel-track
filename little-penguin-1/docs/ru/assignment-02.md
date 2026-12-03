@@ -37,3 +37,8 @@ assignment-02/collect.sh
 uname -r
 # ...-thor_kernel...
 ```
+
+## Скрипты
+
+- [`scripts/build-kernel.sh thor`](SCRIPTS.md#build-kernelsh) — EXTRAVERSION commit + пересборка.
+- [`assignment-02/collect.sh`](SCRIPTS.md#assignment-00collectsh--assignment-02collectsh--assignment-06collectsh) — `Makefile.patch` + `kern.log` (проверка `-thor_kernel`).

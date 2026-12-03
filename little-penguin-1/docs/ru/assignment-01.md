@@ -49,3 +49,8 @@ dmesg | tail -1
 sudo rmmod main
 dmesg | tail -1
 ```
+
+## Скрипты
+
+- [`scripts/build-all-modules.sh`](SCRIPTS.md#build-all-modulessh) — собирает этот и другие модули.
+- [`scripts/test-module.sh assignment-01`](SCRIPTS.md#test-modulesh) — `insmod` / `rmmod` + вывод `dmesg`.

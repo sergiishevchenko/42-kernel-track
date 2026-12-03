@@ -3,6 +3,7 @@
 Linux kernel development project (42), based on the [Eudyptula Challenge](http://eudyptula-challenge.org/).
 
 Full step-by-step guide on ft_linux (Russian): [../ru/GUIDE.md](../ru/GUIDE.md).  
+Project scripts: [SCRIPTS.md](SCRIPTS.md).  
 Subject: [en.subject.pdf](../en.subject.pdf).  
 Russian assignment notes: [../ru/README.md](../ru/README.md).
 

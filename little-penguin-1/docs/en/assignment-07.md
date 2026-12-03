@@ -38,3 +38,7 @@ assignment-07/proof.sh
 ## At evaluation
 
 Show the three files, login via `id`, increasing `jiffies`, and read/write on `foo`.
+
+## Scripts
+
+- [`assignment-07/proof.sh`](SCRIPTS.md#assignment-07proofsh) — mount debugfs, test `id`/`jiffies`/`foo`, writes `proof.log`.

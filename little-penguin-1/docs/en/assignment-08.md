@@ -39,3 +39,7 @@ echo -n hello | sudo tee /dev/reverse
 cat /dev/reverse
 # olleh
 ```
+
+## Scripts
+
+No project script: turn in `fixed.c`. For a manual check, build it as a module using a Makefile from a neighbouring assignment.
