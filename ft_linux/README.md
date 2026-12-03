@@ -20,6 +20,7 @@ A fully functional Linux system compiled entirely from source code — kernel, t
 | Shell | Bash 5.3 |
 | Device manager | Eudev (udev-lfs) |
 | Partitions | `/boot` (ext2) + `/` (ext4) + swap |
+| Bonus GUI | Xorg + dwm + xterm (`startx`) |
 
 ### Mandatory packages (70+)
 
@@ -33,13 +34,16 @@ Acl, Attr, Autoconf, Automake, Bash, Bc, Binutils, Bison, Bzip2, Check, Coreutil
 │   ├── en/                     # Technical documentation + subject
 │   └── ru/                     # Step-by-step guide + LFS tutorial
 ├── sources/
-│   ├── wget-list.txt           # 90 package URLs
-│   ├── md5sums.txt             # Checksums
-│   └── download.sh             # Download + verify
+│   ├── wget-list.txt           # Mandatory package URLs
+│   ├── md5sums.txt             # Mandatory checksums
+│   ├── bonus-wget-list.txt     # Xorg + dwm package URLs
+│   ├── bonus-md5sums.txt       # Known bonus checksums
+│   └── download.sh             # Download (+ --bonus)
 ├── configs/
 │   ├── fstab / grub.cfg        # Mount table + bootloader
 │   ├── hostname / hosts        # Network identity
 │   ├── ifconfig.eth0[.dhcp]    # Network interface
+│   ├── xinitrc                 # startx → xterm + dwm
 │   └── ...                     # locale, profile, inittab, etc.
 └── scripts/
     ├── lib.sh                  # Shared helpers
@@ -54,7 +58,8 @@ Acl, Attr, Autoconf, Automake, Bash, Bc, Binutils, Bison, Bzip2, Check, Coreutil
     ├── 06-build-kernel.sh
     ├── 07-configure-grub.sh
     ├── 08-final-checks.sh
-    └── 09-umount-and-reboot.sh
+    ├── 09-umount-and-reboot.sh
+    └── 10-build-bonus-x.sh     # Xorg + dwm + xterm
 ```
 
 ## Quick start
@@ -99,7 +104,26 @@ reboot
 
 # 10. Validate on booted system
 bash scripts/08-final-checks.sh <student_login>
+
+# 11. Bonus (5 pts): X Server + Window Manager
+bash sources/download.sh --bonus
+bash scripts/10-build-bonus-x.sh
+startx
 ```
+
+## Bonus
+
+Intra rates **Bonus Binaries** 0–5 for a live demo of the distro and software, with points for **X Applications (Window Manager, X Server)**.
+
+This repo targets that with **Xorg + dwm + xterm**:
+
+```bash
+bash sources/download.sh --bonus
+bash scripts/10-build-bonus-x.sh
+startx
+```
+
+Enable a display driver in the kernel for your hypervisor (VESA / simpledrm / virtio-gpu). Bonus is only graded if mandatory is perfect.
 
 ## Requirements
 
@@ -122,6 +146,6 @@ Push the checksum to the git repo. Keep the disk image for peer-evaluation.
 ## Resources
 
 - [Linux From Scratch](https://www.linuxfromscratch.org/lfs/view/stable/) — the primary guide
-- [Beyond Linux From Scratch](https://www.linuxfromscratch.org/blfs/view/stable/) — for bonus (X Server, DE)
+- [Beyond Linux From Scratch](https://www.linuxfromscratch.org/blfs/view/stable/) — Xorg / GUI packages used by the bonus script
 - [Filesystem Hierarchy Standard](https://refspecs.linuxfoundation.org/FHS_3.0/fhs-3.0.html)
 - [Kernel.org](https://www.kernel.org/)

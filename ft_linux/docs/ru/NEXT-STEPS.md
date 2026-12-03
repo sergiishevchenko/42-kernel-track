@@ -398,7 +398,41 @@ bash /root/ft_linux/scripts/08-final-checks.sh sshevche
 
 ---
 
-## Шаг 16. Сдача
+## Шаг 16. Бонус — Xorg + dwm (5 баллов)
+
+Только после идеального mandatory. Intra: *Bonus point for X Applications (Window Manager, X Server)*, оценка 0–5.
+
+На работающей системе (или в chroot после ядра):
+
+```bash
+# 1. Скачать bonus-пакеты (~сотни МБ)
+bash sources/download.sh --bonus
+
+# 2. Собрать Xorg + драйверы + xterm + dwm
+bash scripts/10-build-bonus-x.sh
+```
+
+В `menuconfig` ядра (если ещё не включено) включи display для VM:
+- CONFIG_FB_VESA / simpledrm / virtio-gpu — что реально в гипервизоре
+
+Демо на защите:
+
+```bash
+startx
+```
+
+Ожидание: открывается **xterm** под **dwm**. Выход из dwm — обычно `Mod+Shift+Q` (Mod = Alt).
+
+Проверка:
+
+```bash
+bash scripts/08-final-checks.sh sshevche
+# секция Bonus (Xorg + dwm) должна быть без WARN
+```
+
+---
+
+## Шаг 17. Сдача
 
 На Mac (где лежит `.vdi` / `.vmdk`):
 
@@ -431,6 +465,9 @@ exit chroot
 09-umount-and-reboot.sh
 reboot
 08-final-checks.sh
+download.sh --bonus
+10-build-bonus-x.sh        ← Xorg + dwm
+startx
 shasum < disk.vdi
 ```
 

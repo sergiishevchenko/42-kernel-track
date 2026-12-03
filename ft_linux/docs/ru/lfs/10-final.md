@@ -69,11 +69,17 @@ shasum disk.vdi
 
 ## Бонус (только если mandatory идеален)
 
-По BLFS можно поставить:
+В репозитории уже есть минимальный стек на **5 баллов** (intra: X Server + Window Manager):
 
-- Xorg
-- оконный менеджер (i3, dwm, LXDE, …)
-- любой «свой» софт
+```bash
+bash sources/download.sh --bonus
+bash scripts/10-build-bonus-x.sh
+startx
+```
+
+Стек: **Xorg + dwm + xterm**. На защите покажи живой `startx`.
+
+В ядре нужны драйверы дисплея VM (vesa / simpledrm / virtio-gpu).
 
 Бонус не оценивают, если mandatory сломан.
 
