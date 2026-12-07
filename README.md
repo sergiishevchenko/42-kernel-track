@@ -2,7 +2,7 @@
 
 Monorepo for the **Kernel** branch of the 42 cursus (42 Lausanne) — from building a Linux distribution by hand, through Linux kernel module development, to writing an operating system kernel from scratch.
 
-**Everything here targets Linux and is defended on Linux.** Builds, proofs and peer-evaluation run on a Linux VM (this track’s own **ft_linux** for LFS / modules / drivers / syscalls; QEMU on Linux for KFS). macOS is only for editing and git — not for running or submitting these projects.
+**Everything here targets Linux and is defended on Linux.** Builds, proofs and peer-evaluation run on a Linux VM: this track’s **ft_linux** for LFS / modules / drivers / syscalls, and QEMU on Linux for KFS.
 
 Each project lives in its own directory and has its own `README.md` with details.
 
