@@ -2,6 +2,8 @@
 
 Monorepo for the **Kernel** branch of the 42 cursus (42 Lausanne) — from building a Linux distribution by hand, through Linux kernel module development, to writing an operating system kernel from scratch.
 
+**Everything here targets Linux and is defended on Linux.** Builds, proofs and peer-evaluation run on a Linux VM (this track’s own **ft_linux** for LFS / modules / drivers / syscalls; QEMU on Linux for KFS). macOS is only for editing and git — not for running or submitting these projects.
+
 Each project lives in its own directory and has its own `README.md` with details.
 
 ## Track map
@@ -61,7 +63,8 @@ Each project lives in its own directory and has its own `README.md` with details
 
 ### ⚙️ Kernel From Scratch (KFS)
 
-An i386 kernel written in C and assembly, booted by GRUB and run in QEMU.
+An i386 kernel written in C and assembly, built with a Linux cross-toolchain,
+booted by GRUB and run in QEMU (defense on Linux).
 
 <table>
   <tr>

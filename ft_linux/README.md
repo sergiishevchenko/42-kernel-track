@@ -5,8 +5,9 @@ Custom Linux distribution built from scratch following
 
 > 42 project · Version 3.6 · login `sshevche`
 
-This system is the base for the rest of the kernel track: modules, drivers and
-syscalls run here, not on a stock distro.
+This system is the base for the rest of the kernel track: later projects
+(modules, drivers, syscalls, …) are built, tested and defended on this Linux,
+not on macOS or a stock distro. The disk image is what you bring to peer-eval.
 
 ## Goals (subject)
 

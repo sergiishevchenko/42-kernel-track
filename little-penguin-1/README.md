@@ -4,8 +4,9 @@ Linux kernel development project (42), based on the
 [Eudyptula Challenge](http://eudyptula-challenge.org/). Login: `sshevche`.
 
 Subject rule: *all work must be done on your custom Linux distribution*. Kernel
-builds, modules and proofs run on **ft_linux** (LFS in UTM). The Mac is only for
-editing, git and committing.
+builds, modules, proofs and the defense itself run on **ft_linux** (Linux VM).
+A Mac (or any other host) is only for editing and git — never for building or
+submitting this project.
 
 ## What you build
 
