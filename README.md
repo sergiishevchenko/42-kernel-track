@@ -29,9 +29,9 @@ Each project lives in its own directory and has its own `README.md` with details
   </tr>
   <tr>
     <td align="center">🐣</td>
-    <td><b>little-penguin-1</b></td>
+    <td><a href="./little-penguin-1"><b>little-penguin-1</b></a></td>
     <td>Introduction to Linux kernel development: kernel builds, modules, patches, debugfs</td>
-    <td align="center"><img src="https://img.shields.io/badge/Planned-3d4450?style=flat-square" alt="Planned"></td>
+    <td align="center"><img src="https://img.shields.io/badge/Done-00babc?style=flat-square" alt="Done"></td>
   </tr>
   <tr>
     <td align="center">⌨️</td>

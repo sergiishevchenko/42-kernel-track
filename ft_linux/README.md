@@ -1,136 +1,148 @@
 # ft_linux
 
-Custom Linux distribution built from scratch following [Linux From Scratch (LFS) 12.4](https://www.linuxfromscratch.org/lfs/view/stable/).
+Custom Linux distribution built from scratch following
+[Linux From Scratch (LFS) 12.4 SysV](https://www.linuxfromscratch.org/lfs/view/stable/).
 
-> 42 project · Version 3.6
+> 42 project · Version 3.6 · login `sshevche`
 
-## What is this
+This system is the base for the rest of the kernel track: modules, drivers and
+syscalls run here, not on a stock distro.
 
-A fully functional Linux system compiled entirely from source code — kernel, toolchain, core utilities, networking, bootloader. No package manager, no pre-built binaries. Everything is built by hand (or by the scripts in this repo).
+## Goals (subject)
 
-### Key specs
+- Build a Linux kernel (≥ 4.0) whose version string contains the student login
+- Install the mandatory userspace packages and keep an FHS-compliant layout
+- Boot with a bootloader (GRUB), init (SysVinit), and a device manager (eudev)
+- Reach the Internet (IP + DNS) and be able to download source code (`wget`)
+- At least three partitions: `/boot`, `/`, swap
+
+## Stack
 
 | Component | Choice |
 |-----------|--------|
-| Kernel | Linux 6.16.1 |
-| Init system | SysVinit 3.14 |
+| Kernel | Linux 6.16.1 → `/boot/vmlinuz-6.16.1-sshevche` |
+| Sources | `/usr/src/kernel-6.16.1` |
+| Hostname | `sshevche` |
+| Init | SysVinit 3.14 |
 | Bootloader | GRUB 2.12 |
-| Compiler | GCC 15.2.0 |
-| C library | Glibc 2.42 |
+| Compiler / libc | GCC 15.2.0 / Glibc 2.42 |
 | Shell | Bash 5.3 |
 | Device manager | Eudev (udev-lfs) |
-| Partitions | `/boot` (ext2) + `/` (ext4) + swap |
+| Partitions | `sda1` ext2 `/boot` · `sda2` ext4 `/` · `sda3` swap |
 | Bonus GUI | Xorg + dwm + xterm (`startx`) |
 
-### Mandatory packages (70+)
+Login is hardcoded in `LOGIN` and injected by `apply-configs.sh` /
+`06-build-kernel.sh` into hostname, GRUB and `CONFIG_LOCALVERSION`.
 
-Acl, Attr, Autoconf, Automake, Bash, Bc, Binutils, Bison, Bzip2, Check, Coreutils, DejaGNU, Diffutils, E2fsprogs, Elfutils, Eudev, Expat, Expect, File, Findutils, Flex, Gawk, GCC, GDBM, Gettext, Glibc, GMP, Gperf, Grep, Groff, GRUB, Gzip, Iana-Etc, Inetutils, Intltool, IPRoute2, Kbd, Kmod, Less, Libcap, Libpipeline, Libtool, M4, Make, Man-DB, Man-pages, MPC, MPFR, Ncurses, OpenSSL, Patch, Perl, Pkg-config, Procps, Psmisc, Python, Readline, Sed, Shadow, Sysklogd, Sysvinit, Tar, Tcl, Texinfo, Util-linux, Vim, XML::Parser, Xz, Zlib, Zstd
+## Build pipeline
 
-## Project structure
+Everything is automated by numbered scripts. Typical flow on a VM:
 
+```text
+host check → download sources → partition disk → lfs user
+  → cross toolchain → temporary tools → chroot
+  → Ch.8–9 packages → configs → kernel → GRUB → reboot → checks
+  → (optional) Xorg + dwm
 ```
-.
-├── sources/
-│   ├── wget-list.txt           # Mandatory package URLs
-│   ├── md5sums.txt             # Mandatory checksums
-│   ├── bonus-wget-list.txt     # Xorg + dwm package URLs
-│   ├── bonus-md5sums.txt       # Known bonus checksums
-│   └── download.sh             # Download (+ --bonus)
-├── configs/
-│   ├── fstab / grub.cfg        # Mount table + bootloader
-│   ├── hostname / hosts        # Network identity
-│   ├── ifconfig.eth0[.dhcp]    # Network interface
-│   ├── xinitrc                 # startx → xterm + dwm
-│   └── ...                     # locale, profile, inittab, etc.
-└── scripts/
-    ├── lib.sh                  # Shared helpers
-    ├── setup-lfs-user.sh       # Create lfs user + env
-    ├── apply-configs.sh        # Deploy configs with login
-    ├── 00-check-host.sh
-    ├── 01-prepare-disk.sh
-    ├── 02-toolchain-cross.sh
-    ├── 03-toolchain-temp.sh
-    ├── 04-chroot-setup.sh
-    ├── 05-build-system.sh      # LFS Ch.8–9 packages
-    ├── 06-build-kernel.sh
-    ├── 07-configure-grub.sh
-    ├── 08-final-checks.sh
-    ├── 09-umount-and-reboot.sh
-    └── 10-build-bonus-x.sh     # Xorg + dwm + xterm
-```
+
+| Script | Role |
+|--------|------|
+| `00-check-host.sh` | Host tools required by LFS |
+| `sources/download.sh` | Fetch + verify tarballs (`--bonus` for X stack) |
+| `01-prepare-disk.sh` | Wipe target disk, create 3 partitions, mount `$LFS` |
+| `setup-lfs-user.sh` | Isolated `lfs` user + env |
+| `02-toolchain-cross.sh` | Cross binutils/GCC/glibc (as `lfs`) |
+| `03-toolchain-temp.sh` | Temporary userspace (as `lfs`) |
+| `04-chroot-setup.sh` | Mounts + enter-ready chroot |
+| `05-build-system.sh` | All mandatory packages (resume with `--from`) |
+| `apply-configs.sh` | fstab, hostname, network, inittab, grub template, xinitrc |
+| `06-build-kernel.sh` | menuconfig + build; installs `vmlinuz-<ver>-<login>` |
+| `07-configure-grub.sh` | `grub-install` + final `grub.cfg` |
+| `08-final-checks.sh` | Mandatory (+ optional bonus) validation on the booted system |
+| `09-umount-and-reboot.sh` | Clean unmount of `$LFS` |
+| `10-build-bonus-x.sh` | Minimal Xorg + dwm + xterm |
+
+Long steps (`02`, `03`, `05`, `10`) belong in `tmux`/`screen` with VM snapshots
+between phases.
 
 ## Quick start
 
 ```bash
-# 1. Check host system has all required tools
 bash scripts/00-check-host.sh
-
-# 2. Download all source packages (~1.5 GB)
 bash sources/download.sh
 
-# 3. Prepare disk (as root, inside VM)
-bash scripts/01-prepare-disk.sh /dev/sda
+# as root — use a SECOND disk if the host OS lives on the same VM
+sudo bash scripts/01-prepare-disk.sh /dev/sda   # or /dev/vdb in UTM
+sudo bash scripts/setup-lfs-user.sh
 
-# 4. Create lfs user
-bash scripts/setup-lfs-user.sh
-
-# 5. Build cross-toolchain (as user 'lfs')
 su - lfs
-bash scripts/02-toolchain-cross.sh
-bash scripts/03-toolchain-temp.sh
+bash /path/to/ft_linux/scripts/02-toolchain-cross.sh
+bash /path/to/ft_linux/scripts/03-toolchain-temp.sh
 exit
 
-# 6. Setup and enter chroot (as root)
-bash scripts/04-chroot-setup.sh
+export LFS=/mnt/lfs
+sudo bash scripts/04-chroot-setup.sh
+# copy scripts/configs into $LFS/root/ft_linux, then:
 chroot "$LFS" /usr/bin/env -i HOME=/root TERM="$TERM" \
   PS1='(lfs) \u:\w\$ ' PATH=/usr/bin:/usr/sbin MAKEFLAGS="-j$(nproc)" \
   /bin/bash --login
 
-# 7. Build all system packages inside chroot
 bash scripts/05-build-system.sh
-
-# 8. Apply configs + build kernel + GRUB
-bash scripts/apply-configs.sh <student_login> /
-bash scripts/06-build-kernel.sh <student_login>
-bash scripts/07-configure-grub.sh <student_login>
+bash scripts/apply-configs.sh sshevche /
+bash scripts/06-build-kernel.sh sshevche
+bash scripts/07-configure-grub.sh sshevche /dev/sda /dev/sda2
 exit
 
-# 9. Unmount and reboot
 bash scripts/09-umount-and-reboot.sh
 reboot
-
-# 10. Validate on booted system
-bash scripts/08-final-checks.sh <student_login>
-
-# 11. Bonus (5 pts): X Server + Window Manager
-bash sources/download.sh --bonus
-bash scripts/10-build-bonus-x.sh
-startx
+# boot the LFS disk, then:
+bash scripts/08-final-checks.sh sshevche
 ```
 
-## Bonus
+## Requirements checklist
 
-Intra rates **Bonus Binaries** 0–5 for a live demo of the distro and software, with points for **X Applications (Window Manager, X Server)**.
+After reboot these must hold (covered by `08-final-checks.sh`):
 
-This repo targets that with **Xorg + dwm + xterm**:
+- `uname -r` contains `sshevche`, kernel ≥ 4.0
+- Sources in `/usr/src/kernel-*`, binary `/boot/vmlinuz-*-sshevche`
+- Hostname = `sshevche`
+- Separate `/boot`, active swap, root mounted
+- GRUB + `grub.cfg`, eudev/`udevd`, SysVinit
+- Network up, ping 8.8.8.8 + DNS, `wget` or `curl`
+- FHS directories present, mandatory packages installed
+
+## Bonus (0–5 on intra)
+
+Intra sheet **Bonus Binaries**: demo the distro; points for X Server + Window
+Manager. Stack in this repo: **Xorg + dwm + xterm**.
 
 ```bash
 bash sources/download.sh --bonus
 bash scripts/10-build-bonus-x.sh
-startx
+startx    # xterm under dwm; leave with Alt+Shift+Q
 ```
 
-Enable a display driver in the kernel for your hypervisor (VESA / simpledrm / virtio-gpu). Bonus is only graded if mandatory is perfect.
+Kernel needs a display driver for the hypervisor (VESA / simpledrm / virtio-gpu).
+Bonus is graded only if mandatory is perfect.
 
-## Requirements
+## Layout
+
+```
+.
+├── LOGIN                       # student login
+├── sources/                    # wget lists, md5, download.sh
+├── configs/                    # fstab, hostname, network, inittab, xinitrc, …
+└── scripts/                    # 00–10 + apply-configs / setup-lfs-user
+```
+
+## VM
 
 | Resource | Minimum |
 |----------|---------|
-| Hypervisor | VirtualBox or VMWare |
-| Host OS | Any Linux (Debian minimal or LFS Live CD) |
-| Disk | 30 GB |
-| RAM | 4 GB |
-| CPU cores | 2+ (more = faster compilation) |
+| Hypervisor | VirtualBox, VMware, or UTM |
+| Disk for LFS | 30–40 GB (prefer a dedicated second disk) |
+| RAM | 4 GB+ |
+| CPU | 2+ cores |
 
 ## Submission
 
@@ -138,11 +150,11 @@ Enable a display driver in the kernel for your hypervisor (VESA / simpledrm / vi
 shasum < disk.vdi
 ```
 
-Push the checksum to the git repo. Keep the disk image for peer-evaluation.
+Commit the checksum; keep the disk image for peer-evaluation.
 
-## Resources
+## References
 
-- [Linux From Scratch](https://www.linuxfromscratch.org/lfs/view/stable/) — the primary guide
-- [Beyond Linux From Scratch](https://www.linuxfromscratch.org/blfs/view/stable/) — Xorg / GUI packages used by the bonus script
-- [Filesystem Hierarchy Standard](https://refspecs.linuxfoundation.org/FHS_3.0/fhs-3.0.html)
+- [Linux From Scratch](https://www.linuxfromscratch.org/lfs/view/stable/)
+- [Beyond Linux From Scratch](https://www.linuxfromscratch.org/blfs/view/stable/)
+- [FHS 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs-3.0.html)
 - [Kernel.org](https://www.kernel.org/)
