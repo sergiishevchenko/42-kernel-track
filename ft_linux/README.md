@@ -30,9 +30,6 @@ Acl, Attr, Autoconf, Automake, Bash, Bc, Binutils, Bison, Bzip2, Check, Coreutil
 
 ```
 .
-├── docs/
-│   ├── en/                     # Technical documentation + subject
-│   └── ru/                     # Step-by-step guide + LFS tutorial
 ├── sources/
 │   ├── wget-list.txt           # Mandatory package URLs
 │   ├── md5sums.txt             # Mandatory checksums
