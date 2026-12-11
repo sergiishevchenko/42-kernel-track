@@ -1,6 +1,7 @@
 # Что делать дальше — пошаговая инструкция
 
-Код в репозитории готов. Дальше вся работа идёт на **виртуальной машине**.  
+Код в репозитории готов. Дальше вся работа идёт на **Linux VM**.  
+Хост тоже Linux (сдача и peer-evaluation — на Linux).  
 Следуй шагам по порядку. Не перескакивай фазы.
 
 Читать параллельно: [учебник LFS](lfs/README.md)
@@ -12,29 +13,32 @@
 | Что | Готово? |
 |-----|---------|
 | Скрипты, конфиги, docs | Да |
-| Гипервизор | **UTM** (уже есть) |
-| VM / хост Linux | Уже есть — проверь ресурсы и второй диск |
+| Гипервизор | VirtualBox / VMware / KVM — выбери один |
+| VM / хост Linux | Создай или проверь ресурсы и второй диск |
 | Сборка дистрибутива | Нет |
 | Сдача | Нет |
 
 ---
 
-## Шаг 0. Подготовка на Mac (до VM)
+## Шаг 0. Подготовка на Linux-хосте (до VM)
 
 ### 0.1. Гипервизор
 
-У тебя уже есть **UTM** — этого достаточно.  
-(VirtualBox/VMware не нужны.)
+Поставь один из вариантов:
+
+- **VirtualBox** (проще всего для сдачи `.vdi`)
+- VMware Workstation / Player
+- KVM/QEMU (`virt-manager`)
+
+Для 42 удобнее VirtualBox: на защите обычно ждут `.vdi` и `shasum`.
 
 ### 0.2. ISO хост-системы
 
-Если Linux в UTM **уже установлен** — этот шаг **пропусти**.
+Скачай **amd64** ISO: Debian Stable или Ubuntu LTS.
 
-Если понадобится новая чистая VM:
-- для Apple Silicon (M1/M2/M3): бери **ARM64** ISO (Debian ARM64 / Ubuntu ARM64)
-- для Intel Mac: обычный **amd64** ISO
+Если Linux в VM **уже установлен** — этот шаг **пропусти**.
 
-### 0.3. (Опционально) Скачай исходники на Mac
+### 0.3. (Опционально) Скачай исходники на хосте
 
 ```bash
 bash sources/download.sh
@@ -48,35 +52,37 @@ bash sources/download.sh
 
 ---
 
-## Шаг 1. VM в UTM
+## Шаг 1. VM (VirtualBox)
 
-### Если VM с Linux уже есть (твой случай)
+### Если VM с Linux уже есть
 
 1. Запусти её  
 2. Проверь ресурсы: желательно **4+ GB RAM**, **2+ CPU**, свободно **30+ GB**  
-3. Сеть: Shared Network — должен быть интернет  
+3. Сеть: **NAT** — должен быть интернет  
 
-Архитектура: если Mac на Apple Silicon и Linux ARM64 — ft_linux тоже будет **aarch64**. Для задания 42 это нормально (разрешены 32/64-bit). 
+Архитектура: **x86_64** (amd64). Для задания 42 это основной и ожидаемый вариант.
 
 ### Диск под LFS (важно)
 
 Скрипт `01-prepare-disk.sh` **стирает** диск.
 
-В UTM удобнее так:
+В VirtualBox удобнее так:
 1. Выключи VM  
-2. Edit → Drives → **New…** → создай второй диск **30–40 GB**  
+2. Settings → Storage → Controller → **Add Hard Disk** → создай второй диск **30–40 GB**  
 3. Включи VM  
-4. Проверь: `lsblk` — появится, например, `/dev/vdb` или `/dev/sdb`  
+4. Проверь: `lsblk` — появится, например, `/dev/sdb`  
 5. Размечай **только второй диск**, не тот, где стоит текущий Linux  
+
+(VMware / virt-manager: то же самое — добавь второй виртуальный диск 30–40 GB.)
 
 ### Драйверы ядра (на будущее, шаг 12)
 
-В UTM часто VirtIO. В `menuconfig` ядра включи:
-- VirtIO block / VirtIO SCSI (диск)
-- VirtIO network (сеть)
-- или e1000, если в UTM выбран эмулированный Intel NIC
+В VirtualBox часто **e1000** (сеть) и IDE/SATA (диск). В `menuconfig` ядра включи:
+- драйвер блочного устройства (AHCI/SATA или VirtIO, если выбран VirtIO)
+- **e1000** / e1000e (типичная сеть VirtualBox)
+- или VirtIO net/block, если в гипервизоре выбран VirtIO
 
-Посмотреть текущий NIC в хосте:
+Посмотреть текущий NIC в госте:
 
 ```bash
 ip link
@@ -87,16 +93,17 @@ lspci 2>/dev/null | grep -i net || true
 
 ## Шаг 1b. (Если создаёшь новую VM с нуля)
 
-### Настройки UTM
+### Настройки VirtualBox
 
 | Параметр | Значение |
 |----------|----------|
-| System | Virtualize (Apple Virtualization или QEMU) |
+| Type / Version | Linux / Debian (64-bit) или Ubuntu (64-bit) |
 | RAM | минимум 4 GB (лучше 8) |
 | CPU | 2+ ядра |
 | Диск хоста | 20+ GB |
 | Второй диск под LFS | 30–40 GB |
-| Сеть | Shared Network |
+| Сеть | NAT |
+| Аудио / USB | по желанию; для LFS не критично |
 
 После установки хоста (или на уже существующей VM) поставь инструменты:
 
@@ -112,7 +119,7 @@ sudo apt install -y build-essential bison gawk texinfo \
 
 Варианты:
 - `git clone` репозитория  
-- или shared folder / `scp` всей папки `ft_linux`
+- или `scp` / shared folder всей папки `ft_linux`
 
 Перейди в каталог проекта:
 
@@ -154,17 +161,17 @@ bash sources/download.sh
 lsblk
 ```
 
-Обычно второй диск или основной — `/dev/sda` / `/dev/sdb`.  
+Обычно второй диск — `/dev/sdb` (первый с хост-системой — `/dev/sda`).  
 Если хост стоит на том же диске — **нельзя** просто стереть его.  
 Для LFS удобнее:
 
 - либо отдельный второй диск в VM только под LFS,  
 - либо ставить хост на Live/другой том и собирать LFS на целевой диск.
 
-Когда целевой диск выбран (пример для UTM: `/dev/vdb` или `/dev/sdb`):
+Когда целевой диск выбран (пример для VirtualBox: `/dev/sdb`):
 
 ```bash
-sudo bash scripts/01-prepare-disk.sh /dev/vdb
+sudo bash scripts/01-prepare-disk.sh /dev/sdb
 ```
 
 Подтверди словом `YES`.
@@ -365,7 +372,7 @@ bash scripts/07-configure-grub.sh sshevche /dev/sdX /dev/sdX2
 exit   # выйти из chroot
 ```
 
-На хосте:
+На хосте (гостевой Debian/Ubuntu, с которого собирал):
 
 ```bash
 export LFS=/mnt/lfs
@@ -373,7 +380,7 @@ bash scripts/09-umount-and-reboot.sh
 reboot
 ```
 
-В Boot Order VM выбери диск с ft_linux.
+В Boot Order VM выбери диск с ft_linux (второй диск, если LFS на нём).
 
 ---
 
@@ -434,10 +441,12 @@ bash scripts/08-final-checks.sh sshevche
 
 ## Шаг 17. Сдача
 
-На Mac (где лежит `.vdi` / `.vmdk`):
+На Linux-хосте (где лежит `.vdi` / `.vmdk` / `.qcow2`):
 
 ```bash
-shasum < disk.vdi
+sha256sum disk.vdi
+# или, если в subject указан именно shasum:
+shasum disk.vdi
 ```
 
 1. Сохрани checksum в git-репозиторий  
@@ -468,7 +477,7 @@ reboot
 download.sh --bonus
 10-build-bonus-x.sh        ← Xorg + dwm
 startx
-shasum < disk.vdi
+sha256sum disk.vdi
 ```
 
 ---
@@ -488,8 +497,8 @@ shasum < disk.vdi
 
 ## Следующее действие прямо сейчас
 
-1. Установить VirtualBox  
-2. Скачать Debian ISO  
-3. Создать VM  
+1. Установить VirtualBox (или другой гипервизор)  
+2. Скачать Debian/Ubuntu amd64 ISO  
+3. Создать VM (4+ GB RAM, 2+ CPU, второй диск 30–40 GB)  
 4. Установить Linux  
 5. Скопировать репо и запустить `bash scripts/00-check-host.sh`
