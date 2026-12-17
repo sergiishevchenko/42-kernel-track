@@ -32,10 +32,10 @@ fi
 
 log "Creating partitions on $DISK..."
 parted -s "$DISK" mklabel msdos
-parted -s "$DISK" mkpart primary ext2 1MiB 501MiB
+parted -s "$DISK" -- mkpart primary ext2 1MiB 501MiB
 parted -s "$DISK" set 1 boot on
-parted -s "$DISK" mkpart primary ext4 501MiB -2GiB
-parted -s "$DISK" mkpart primary linux-swap -2GiB 100%
+parted -s "$DISK" -- mkpart primary ext4 501MiB -2GiB
+parted -s "$DISK" -- mkpart primary linux-swap -2GiB 100%
 
 log "Formatting partitions..."
 mkfs.ext2  "${DISK}1"
