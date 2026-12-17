@@ -66,7 +66,7 @@ while IFS= read -r url; do
         rm -f "$SOURCES_DIR/$FILENAME"
         echo -e "${RED}FAIL${NC}"
         FAILED=$((FAILED + 1))
-        FAILED_NAMES+=("$FILENAME")
+        FAILED_NAMES+=("$FILENAME ($url)")
     fi
 done < "$WGET_LIST"
 
