@@ -47,12 +47,16 @@ MAKEFLAGS=-j$(nproc)
 
 ## Вход
 
+Пароля у `lfs` нет. Заходи из root:
+
 ```bash
-su - lfs
+sudo su - lfs
 echo $LFS
 echo $LFS_TGT
 echo $PATH
 ```
+
+Голый `su - lfs` от обычного пользователя спросит пароль — его не задавали.
 
 Проверь, что `$LFS` не пустой и `$LFS/sources` виден.
 
@@ -68,7 +72,8 @@ echo $PATH
 | Проблема | Решение |
 |----------|---------|
 | `Permission denied` в `$LFS/sources` | `chown -R lfs:lfs $LFS` |
-| В PATH нет `$LFS/tools/bin` | Перелогинься: `su - lfs` (с минусом!) |
+| В PATH нет `$LFS/tools/bin` | Перелогинься: `sudo su - lfs` (с минусом!) |
+| `su` просит пароль | Пароля нет — `sudo su - lfs` или `sudo passwd lfs` |
 | Собираешь под своим user’ом хоста | Нельзя — только `lfs` для глав 5–6 |
 
 ## Итог главы

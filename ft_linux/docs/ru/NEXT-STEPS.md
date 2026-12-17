@@ -206,8 +206,11 @@ cp -v sources/*.{tar.*,tgz,patch} $LFS/sources/ 2>/dev/null || \
 
 ```bash
 sudo bash scripts/setup-lfs-user.sh
-su - lfs
+sudo su - lfs
 ```
+
+Пароля у `lfs` нет — заходи через `sudo` (из root).  
+Не используй голый `su - lfs` от обычного пользователя: он спросит несуществующий пароль.
 
 Проверь:
 

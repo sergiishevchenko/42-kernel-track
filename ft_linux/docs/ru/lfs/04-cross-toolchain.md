@@ -34,7 +34,7 @@
 ## Что делает скрипт
 
 ```bash
-su - lfs
+sudo su - lfs
 bash /path/to/repo/scripts/02-toolchain-cross.sh
 ```
 

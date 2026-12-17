@@ -37,7 +37,7 @@ $LFS/usr/bin/cc → gcc
 ## Как запускать
 
 ```bash
-su - lfs
+sudo su - lfs
 bash scripts/03-toolchain-temp.sh
 ```
 

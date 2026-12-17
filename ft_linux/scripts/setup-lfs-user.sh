@@ -49,7 +49,7 @@ EOF
 
 chown lfs:lfs /home/lfs/.bash_profile /home/lfs/.bashrc
 
-log "Done. Switch to lfs user with:"
-log "  su - lfs"
+log "Done. Switch to lfs user with (no password is set):"
+log "  sudo su - lfs"
 log "Then run:"
 log "  bash scripts/02-toolchain-cross.sh"
