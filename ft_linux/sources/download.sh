@@ -27,7 +27,13 @@ log()   { echo -e "${GREEN}[+]${NC} $*"; }
 warn()  { echo -e "${YELLOW}[!]${NC} $*"; }
 error() { echo -e "${RED}[-]${NC} $*"; }
 
-WGET_OPTS=(--prefer-family=IPv4 --continue --tries=5 --timeout=120 --waitretry=5)
+WGET_OPTS=(--prefer-family=IPv4 --continue --tries=3 --timeout=120 --waitretry=5)
+
+LFS_MIRRORS=(
+    "https://mirror.koddos.net/lfs/lfs-packages/12.4"
+    "https://mirror.dogado.de/LFS/lfs-packages/12.4"
+    "https://ftp.lfs-matrix.net/pub/lfs/lfs-packages/12.4"
+)
 
 if ! command -v wget &>/dev/null; then
     error "wget is required."
@@ -39,6 +45,50 @@ if [ ! -f "$WGET_LIST" ]; then
     exit 1
 fi
 
+candidate_urls() {
+    local url="$1"
+    local name="$2"
+    local out=()
+
+    out+=("$url")
+
+    case "$url" in
+        *ftp.gnu.org/gnu/*|*ftpmirror.gnu.org/gnu/*|*ftpmirror.gnu.org/*)
+            local path="${url#*gnu.org/}"
+            path="${path#gnu/}"
+            out+=("https://ftpmirror.gnu.org/gnu/$path")
+            out+=("https://mirrors.kernel.org/gnu/$path")
+            out+=("https://mirror.netcologne.de/gnu/$path")
+            ;;
+    esac
+
+    if [ "$MODE" = "mandatory" ]; then
+        local mirror
+        for mirror in "${LFS_MIRRORS[@]}"; do
+            out+=("$mirror/$name")
+        done
+    fi
+
+    printf '%s\n' "${out[@]}" | awk 'NF && !seen[$0]++'
+}
+
+try_download() {
+    local dest="$1"
+    shift
+    local url err=""
+    for url in "$@"; do
+        if err=$(wget "${WGET_OPTS[@]}" -q -O "$dest" "$url" 2>&1); then
+            return 0
+        fi
+        rm -f "$dest"
+    done
+    echo -e "${RED}FAIL${NC}"
+    if [ -n "$err" ]; then
+        echo -e "         ${YELLOW}${err##*$'\n'}${NC}"
+    fi
+    return 1
+}
+
 TOTAL=$(grep -cve '^[[:space:]]*$' "$WGET_LIST" || true)
 CURRENT=0
 FAILED=0
@@ -46,6 +96,9 @@ FAILED_NAMES=()
 
 log "Mode: $MODE"
 log "Downloading $TOTAL packages to $SOURCES_DIR"
+if [ "$MODE" = "mandatory" ]; then
+    log "Fallback mirrors: LFS package mirrors (EU/US)"
+fi
 echo ""
 
 while IFS= read -r url; do
@@ -60,13 +113,12 @@ while IFS= read -r url; do
     fi
 
     echo -ne "  [${CURRENT}/${TOTAL}] Downloading $FILENAME... "
-    if wget "${WGET_OPTS[@]}" -q "$url" -O "$SOURCES_DIR/$FILENAME"; then
+    mapfile -t URLS < <(candidate_urls "$url" "$FILENAME")
+    if try_download "$SOURCES_DIR/$FILENAME" "${URLS[@]}"; then
         echo -e "${GREEN}OK${NC}"
     else
-        rm -f "$SOURCES_DIR/$FILENAME"
-        echo -e "${RED}FAIL${NC}"
         FAILED=$((FAILED + 1))
-        FAILED_NAMES+=("$FILENAME ($url)")
+        FAILED_NAMES+=("$FILENAME")
     fi
 done < "$WGET_LIST"
 
@@ -76,6 +128,10 @@ if [ "$FAILED" -gt 0 ]; then
     for f in "${FAILED_NAMES[@]}"; do
         echo "    - $f"
     done
+    echo ""
+    warn "If HTTPS fails for everything: sudo apt install -y ca-certificates"
+    warn "Or fetch the full bundle:"
+    echo "    wget https://mirror.koddos.net/lfs/lfs-packages/12.4/12.4-systemd.tar.xz"
 else
     log "All packages downloaded!"
 fi
