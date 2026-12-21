@@ -36,6 +36,12 @@ if [ ! -w "$SOURCES" ]; then
     error "Cannot write to $SOURCES. Check permissions."
 fi
 
+if [ -f "$SOURCES/md5sums.txt" ]; then
+    log "Verifying tarballs in $SOURCES..."
+    (cd "$SOURCES" && md5sum -c --quiet --ignore-missing md5sums.txt) || \
+        error "Corrupted tarball(s) above. Delete and re-download them."
+fi
+
 log "LFS=$LFS  LFS_TGT=$LFS_TGT  MAKEFLAGS=$MAKEFLAGS"
 log "Host compiler: $(gcc --version | head -n1)"
 echo ""
@@ -67,9 +73,12 @@ else
     log "========== GCC (Pass 1) =========="
     fresh_src gcc
 
-    tar -xf ../mpfr-*.tar.xz && mv -v mpfr-*/ mpfr
-    tar -xf ../gmp-*.tar.xz  && mv -v gmp-*/  gmp
-    tar -xf ../mpc-*.tar.gz  && mv -v mpc-*/  mpc
+    tar -xf ../mpfr-*.tar.xz
+    mv -v mpfr-*/ mpfr
+    tar -xf ../gmp-*.tar.xz
+    mv -v gmp-*/ gmp
+    tar -xf ../mpc-*.tar.gz
+    mv -v mpc-*/ mpc
 
     sed -i '/long long t1;/,+1s/()/(...)/' gmp/configure
 
