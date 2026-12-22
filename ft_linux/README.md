@@ -76,7 +76,7 @@ bash sources/download.sh
 sudo bash scripts/01-prepare-disk.sh /dev/sda   # or /dev/vdb in UTM
 sudo bash scripts/setup-lfs-user.sh
 
-su - lfs
+sudo su - lfs   # no password is set; use sudo / root
 bash /path/to/ft_linux/scripts/02-toolchain-cross.sh
 bash /path/to/ft_linux/scripts/03-toolchain-temp.sh
 exit
