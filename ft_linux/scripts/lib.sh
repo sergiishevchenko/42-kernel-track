@@ -43,6 +43,12 @@ extract_src() {
     [ -n "$archive" ] || error "Source not found: $sources_dir/$pattern"
 
     cd "$sources_dir"
+
+    local leftover
+    for leftover in $sources_dir/$pattern; do
+        [ -d "$leftover" ] && rm -rf "$leftover"
+    done
+
     case "$archive" in
         *.tar.xz|*.txz) tar -xf "$archive" ;;
         *.tar.gz|*.tgz) tar -xf "$archive" ;;

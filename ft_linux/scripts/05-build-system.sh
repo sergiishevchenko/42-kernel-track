@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 SOURCES="${SOURCES:-/sources}"
-STATE_FILE="${STATE_FILE:-/tmp/ft_linux_ch8.state}"
+STATE_FILE="${STATE_FILE:-/root/.ft_linux_ch8.state}"
 export SOURCES STATE_FILE
 export MAKEFLAGS="${MAKEFLAGS:--j$(nproc)}"
 
