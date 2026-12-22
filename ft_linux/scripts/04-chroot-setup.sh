@@ -15,7 +15,9 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 log "Changing ownership of \$LFS to root..."
-chown -R root:root "$LFS/{usr,lib,var,etc,bin,sbin,tools}" 2>/dev/null || true
+for dir in usr lib var etc bin sbin tools; do
+    [ -e "$LFS/$dir" ] && chown -R root:root "$LFS/$dir"
+done
 case $(uname -m) in
     x86_64) chown -R root:root "$LFS/lib64" 2>/dev/null || true ;;
 esac
