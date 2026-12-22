@@ -34,8 +34,8 @@ set timeout=5
 insmod ext2
 
 menuentry "ft_linux ${KERNEL_VERSION}-${STUDENT_LOGIN}" {
-    set root=(hd0,2)
-    linux /boot/${KERNEL_FILE} root=${ROOT_PART} ro
+    set root=(hd0,1)
+    linux /${KERNEL_FILE} root=${ROOT_PART} ro
 }
 GRUBEOF
 

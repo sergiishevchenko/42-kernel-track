@@ -33,6 +33,7 @@ mkdir -pv "$KERNEL_SRC"
 tar -xf "$KERNEL_TAR" -C /usr/src/
 mv /usr/src/linux-*/* "$KERNEL_SRC/" 2>/dev/null || true
 rm -rf /usr/src/linux-"${KERNEL_VERSION}"
+ln -sfn "kernel-${KERNEL_VERSION}" "/usr/src/linux-${KERNEL_VERSION}"
 cd "$KERNEL_SRC"
 
 make mrproper
