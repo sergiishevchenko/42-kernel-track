@@ -375,6 +375,7 @@ build_gmp() {
     pkg_begin "gmp" || return 0
     extract_src "gmp-*"
     enter_src "gmp"
+    sed -i '/long long t1;/,+1s/()/(...)/' configure
     ./configure --prefix=/usr --enable-cxx --disable-static --docdir=/usr/share/doc/gmp
     make $MAKEFLAGS
     make install
