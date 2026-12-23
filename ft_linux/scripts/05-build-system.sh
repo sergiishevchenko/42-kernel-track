@@ -617,6 +617,7 @@ build_inetutils() {
     pkg_begin "inetutils" || return 0
     extract_src "inetutils-*"
     enter_src "inetutils"
+    sed -i 's/def HAVE_TERMCAP_TGETENT/ 1/' telnet/telnet.c
     ./configure --prefix=/usr --localstatedir=/var \
         --disable-logger --disable-whois --disable-rcp \
         --disable-rexec --disable-rlogin --disable-rsh --disable-servers
