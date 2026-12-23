@@ -29,20 +29,32 @@ log "Source dir:     $KERNEL_SRC"
 log "Kernel name:    $KERNEL_NAME"
 echo ""
 
-mkdir -pv "$KERNEL_SRC"
+rm -rf "$KERNEL_SRC" "/usr/src/linux-${KERNEL_VERSION}"
 tar -xf "$KERNEL_TAR" -C /usr/src/
-mv /usr/src/linux-*/* "$KERNEL_SRC/" 2>/dev/null || true
-rm -rf /usr/src/linux-"${KERNEL_VERSION}"
+mv "/usr/src/linux-${KERNEL_VERSION}" "$KERNEL_SRC"
 ln -sfn "kernel-${KERNEL_VERSION}" "/usr/src/linux-${KERNEL_VERSION}"
 cd "$KERNEL_SRC"
 
 make mrproper
+make defconfig
 
-log "Starting menuconfig..."
-make menuconfig
-
-log "Setting LOCALVERSION to -${STUDENT_LOGIN}..."
-sed -i "s|^CONFIG_LOCALVERSION=.*|CONFIG_LOCALVERSION=\"-${STUDENT_LOGIN}\"|" .config
+log "Configuring kernel for LFS & VirtualBox..."
+./scripts/config --set-str CONFIG_LOCALVERSION "-${STUDENT_LOGIN}"
+./scripts/config --disable CONFIG_LOCALVERSION_AUTO
+./scripts/config --enable CONFIG_DEVTMPFS
+./scripts/config --enable CONFIG_DEVTMPFS_MOUNT
+./scripts/config --enable CONFIG_EXT2_FS
+./scripts/config --enable CONFIG_EXT4_FS
+./scripts/config --enable CONFIG_ATA
+./scripts/config --enable CONFIG_ATA_PIIX
+./scripts/config --enable CONFIG_SATA_AHCI
+./scripts/config --enable CONFIG_E1000
+./scripts/config --enable CONFIG_E1000E
+./scripts/config --enable CONFIG_NETDEVICES
+./scripts/config --enable CONFIG_ETHERNET
+./scripts/config --enable CONFIG_PACKET
+./scripts/config --enable CONFIG_INET
+make olddefconfig
 
 log "Building kernel..."
 make $MAKEFLAGS
