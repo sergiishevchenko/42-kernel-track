@@ -502,7 +502,7 @@ build_ncurses() {
     enter_src "ncurses"
     ./configure --prefix=/usr --mandir=/usr/share/man \
         --with-shared --without-debug --without-normal \
-        --with-cxx-shared --enable-pc-files --with-pkg-config-libdir=/usr/lib/pkgconfig \
+        --without-cxx-binding --enable-pc-files --with-pkg-config-libdir=/usr/lib/pkgconfig \
         --enable-widec --disable-stripping
     make $MAKEFLAGS
     make DESTDIR=$PWD/dest install
