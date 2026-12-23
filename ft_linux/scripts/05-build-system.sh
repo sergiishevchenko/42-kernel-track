@@ -817,7 +817,6 @@ build_coreutils() {
     pkg_begin "coreutils" || return 0
     extract_src "coreutils-*"
     enter_src "coreutils"
-    patch -Np1 -i ../coreutils-*-upstream_fix-1.patch || true
     FORCE_UNSAFE_CONFIGURE=1 ./configure --prefix=/usr --enable-no-install-program=kill,uptime
     make $MAKEFLAGS
     make install
