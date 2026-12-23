@@ -1054,7 +1054,7 @@ build_eudev() {
                    awk '{print $3}' | tr -d ",'" | grep -v 'udevadm')
 
     ninja udevadm systemd-hwdb \
-        $(ninja -n | grep -Eo '(src/(lib)?udev|rules.d|hwdb.d)/[^ ]*') \
+        $(ninja -t targets all | grep -Eo '^(src/(lib)?udev|rules.d|hwdb.d)/[^:]*') \
         $(realpath libudev.so --relative-to .) \
         $udev_helpers
 
