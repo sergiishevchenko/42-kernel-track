@@ -54,6 +54,16 @@ log "Configuring kernel for LFS & VirtualBox..."
 ./scripts/config --enable CONFIG_ETHERNET
 ./scripts/config --enable CONFIG_PACKET
 ./scripts/config --enable CONFIG_INET
+./scripts/config --enable CONFIG_FB
+./scripts/config --enable CONFIG_FB_VESA
+./scripts/config --enable CONFIG_FRAMEBUFFER_CONSOLE
+./scripts/config --enable CONFIG_SYSFB_SIMPLEFB
+./scripts/config --enable CONFIG_DRM
+./scripts/config --enable CONFIG_DRM_SIMPLEDRM
+./scripts/config --enable CONFIG_DRM_FBDEV_EMULATION
+./scripts/config --enable CONFIG_INPUT_EVDEV
+./scripts/config --enable CONFIG_SERIO_I8042
+./scripts/config --enable CONFIG_KEYBOARD_ATKBD
 make olddefconfig
 
 log "Building kernel..."
