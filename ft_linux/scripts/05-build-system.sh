@@ -66,6 +66,98 @@ standard_build() {
 }
 
 
+build_ch7_gettext() {
+    pkg_begin "ch7-gettext" || return 0
+    extract_src "gettext-*"
+    enter_src "gettext"
+    ./configure --disable-shared
+    make $MAKEFLAGS
+    cp -v gettext-tools/src/{msgfmt,msgmerge,xgettext} /usr/bin
+    clean_src "gettext"
+    pkg_end "ch7-gettext"
+}
+
+build_ch7_bison() {
+    pkg_begin "ch7-bison" || return 0
+    extract_src "bison-*"
+    enter_src "bison"
+    ./configure --prefix=/usr --docdir=/usr/share/doc/bison
+    make $MAKEFLAGS
+    make install
+    clean_src "bison"
+    pkg_end "ch7-bison"
+}
+
+build_ch7_perl() {
+    pkg_begin "ch7-perl" || return 0
+    extract_src "perl-*"
+    enter_src "perl"
+    sh Configure -des \
+        -D prefix=/usr \
+        -D vendorprefix=/usr \
+        -D useshrplib \
+        -D privlib=/usr/lib/perl5/5.42/core_perl \
+        -D archlib=/usr/lib/perl5/5.42/core_perl \
+        -D sitelib=/usr/lib/perl5/5.42/site_perl \
+        -D sitearch=/usr/lib/perl5/5.42/site_perl \
+        -D vendorlib=/usr/lib/perl5/5.42/vendor_perl \
+        -D vendorarch=/usr/lib/perl5/5.42/vendor_perl
+    make $MAKEFLAGS
+    make install
+    clean_src "perl"
+    pkg_end "ch7-perl"
+}
+
+build_ch7_python() {
+    pkg_begin "ch7-python" || return 0
+    extract_src "Python-*"
+    enter_src "Python"
+    ./configure --prefix=/usr \
+        --enable-shared \
+        --without-ensurepip \
+        --without-static-libpython
+    make $MAKEFLAGS
+    make install
+    clean_src "Python"
+    pkg_end "ch7-python"
+}
+
+build_ch7_texinfo() {
+    pkg_begin "ch7-texinfo" || return 0
+    extract_src "texinfo-*"
+    enter_src "texinfo"
+    ./configure --prefix=/usr
+    make $MAKEFLAGS
+    make install
+    clean_src "texinfo"
+    pkg_end "ch7-texinfo"
+}
+
+build_ch7_util_linux() {
+    pkg_begin "ch7-util-linux" || return 0
+    extract_src "util-linux-*"
+    enter_src "util-linux"
+    mkdir -pv /var/lib/hwclock
+    ./configure --libdir=/usr/lib \
+        --runstatedir=/run \
+        --disable-chfn-chsh \
+        --disable-login \
+        --disable-nologin \
+        --disable-su \
+        --disable-setpriv \
+        --disable-runuser \
+        --disable-pylibmount \
+        --disable-static \
+        --disable-liblastlog2 \
+        --without-python \
+        ADJTIME_PATH=/var/lib/hwclock/adjtime \
+        --docdir=/usr/share/doc/util-linux
+    make $MAKEFLAGS
+    make install
+    clean_src "util-linux"
+    pkg_end "ch7-util-linux"
+}
+
 build_man_pages() {
     pkg_begin "man-pages" || return 0
     extract_src "man-pages-*"
@@ -1039,6 +1131,7 @@ build_wget() {
 }
 
 PACKAGES=(
+    ch7-gettext ch7-bison ch7-perl ch7-python ch7-texinfo ch7-util-linux
     man-pages iana-etc glibc zlib bzip2 xz zstd file readline m4 bc flex
     tcl expect dejagnu pkgconf binutils gmp mpfr mpc attr acl libcap libxcrypt
     shadow gcc ncurses sed psmisc gettext bison grep bash libtool gdbm gperf
