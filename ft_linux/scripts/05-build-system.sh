@@ -192,6 +192,7 @@ build_glibc() {
         --disable-nscd \
         libc_cv_slibdir=/usr/lib
     make $MAKEFLAGS
+    sed '/test-installation/s@$(PERL)@echo not running@' -i ../Makefile
     make install
     sed '/RTLDLIST=/s@/usr@@g' -i /usr/bin/ldd
     mkdir -pv /usr/lib/locale
