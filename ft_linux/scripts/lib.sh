@@ -39,7 +39,7 @@ extract_src() {
     local sources_dir="${SOURCES:-/sources}"
     local archive
 
-    archive=$(ls "$sources_dir"/$pattern 2>/dev/null | head -1)
+    archive=$(ls "$sources_dir"/$pattern 2>/dev/null | grep -E '\.(tar\.(xz|gz|bz2|zst)|tgz|txz)$' | head -1)
     [ -n "$archive" ] || error "Source not found: $sources_dir/$pattern"
 
     cd "$sources_dir"
