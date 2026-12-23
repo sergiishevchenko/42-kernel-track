@@ -280,7 +280,7 @@ build_bc() {
     pkg_begin "bc" || return 0
     extract_src "bc-*"
     enter_src "bc"
-    CC=gcc ./configure --prefix=/usr -G -O3 -r
+    CC="gcc -std=gnu17" ./configure --prefix=/usr -G -O3 -r
     make $MAKEFLAGS
     make install
     clean_src "bc"
