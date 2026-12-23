@@ -1054,10 +1054,8 @@ build_eudev() {
                    awk '{print $3}' | tr -d ",'" | grep -v 'udevadm')
 
     ninja udevadm systemd-hwdb \
-        $(ninja -n | grep -Eo '(libsystemd|libudev)[^ ]*') \
-        $(ninja -n | grep -Eo 'rules.d/[^ ]*') \
-        $(ninja -n | grep -Eo 'man/[^ ]*') \
-        $(ninja -n | grep -Eo 'src/libudev/[^ ]*') \
+        $(ninja -n | grep -Eo '(src/(lib)?udev|rules.d|hwdb.d)/[^ ]*') \
+        $(realpath libudev.so --relative-to .) \
         $udev_helpers
 
     install -vm755 -d {/usr/lib,/etc}/udev/{hwdb.d,rules.d,network}
