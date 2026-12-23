@@ -60,15 +60,25 @@ extract_src() {
 enter_src() {
     local dirname="$1"
     local sources_dir="${SOURCES:-/sources}"
+    local dir
     cd "$sources_dir"
-    cd ${dirname}* || error "Cannot enter source dir matching: $dirname"
+    for dir in ${dirname}*/; do
+        if [ -d "$dir" ]; then
+            cd "$dir"
+            return 0
+        fi
+    done
+    error "Cannot enter source dir matching: $dirname"
 }
 
 clean_src() {
     local dirname="$1"
     local sources_dir="${SOURCES:-/sources}"
+    local dir
     cd "$sources_dir"
-    rm -rf ${dirname}*
+    for dir in ${dirname}*/; do
+        [ -d "$dir" ] && rm -rf "$dir"
+    done
 }
 
 build_autotools() {
