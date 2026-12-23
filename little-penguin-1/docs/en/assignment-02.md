@@ -4,7 +4,7 @@
 
 Take the kernel tree from assignment 00 and change `EXTRAVERSION` in the top-level `Makefile` so that after rebuild and reboot, `uname -r` contains `-thor_kernel`.
 
-## Subject requirements
+## Requirements
 
 - Set `EXTRAVERSION` so the running version string includes `-thor_kernel`.
 - Submit a patch against the original `Makefile` following Linux patch rules (`Documentation/SubmittingPatches`).
@@ -38,7 +38,3 @@ uname -r
 # ...-thor_kernel...
 ```
 
-## Scripts
-
-- [`scripts/build-kernel.sh thor`](SCRIPTS.md#build-kernelsh) — EXTRAVERSION commit + rebuild.
-- [`assignment-02/collect.sh`](SCRIPTS.md#assignment-00collectsh--assignment-02collectsh--assignment-06collectsh) — `Makefile.patch` + `kern.log` (checks `-thor_kernel`).

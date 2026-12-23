@@ -1,41 +1,51 @@
-# Assignment 00 — своё ядро
+# Assignment 00 — сборка ядра из дерева Линуса Торвальдса
 
 ## Цель
 
-Собрать и загрузиться с ядром из Git-дерева Линуса Торвальдса (`torvalds/linux` на git.kernel.org), не из готового пакета дистрибутива.
+Клонировать официальное Git-дерево ядра Linux (`torvalds/linux`), сконфигурировать его с включённой опцией `CONFIG_LOCALVERSION_AUTO=y`, собрать, установить и загрузиться в новое ядро.
 
-## Требования сабджекта
+## Теория
 
-- Скачать latest Git tree Линуса.
-- Собрать, установить, загрузиться.
-- В конфиге обязательно: `CONFIG_LOCALVERSION_AUTO=y`.
+### Что такое `torvalds/linux`
+Репозиторий `git://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git` — это **mainline**-ветка ядра Linux, куда Линус Торвальдс принимает изменения во время merge window и выпускает release candidates (`-rc1`, `-rc2`, ...) и финальные релизы.
 
-## Что сдавать
+### Зачем нужна опция `CONFIG_LOCALVERSION_AUTO=y`
+Скрипт `scripts/setlocalversion` во время сборки проверяет состояние Git-репозитория:
+- если `HEAD` не совпадает с точным тегом релиза, к строке версии добавляется количество коммитов и короткий SHA-хеш (например, `6.16.0-rc2-00142-g3a4b5c6d7e8f`);
+- если в рабочем дереве есть незакоммиченные изменения, добавляется суффикс `-dirty`.
 
-- `kern.log` — лог загрузки ядра
-- `.config` — конфиг, с которым собрали
+Это позволяет однозначно определить, из какого именно коммита было собрано запущенное ядро.
 
-## Как сделано в репо
+### Основные этапы сборки ядра
+1. **Конфигурация (`.config`)** — выбор встроенных компонентов (`=y`) и загружаемых модулей (`=m`). За основу удобно взять рабочий конфиг текущего ядра (`/boot/config-$(uname -r)`) и обновить его через `make olddefconfig`.
+2. **Компиляция (`make -j$(nproc)`)** — собирает сжатый образ `arch/x86/boot/bzImage` и модули `*.ko`.
+3. **Установка модулей (`make modules_install`)** — копирует модули в `/lib/modules/<kernelrelease>/` и обновляет зависимости (`depmod`).
+4. **Установка ядра** — копирование `bzImage` → `/boot/vmlinuz-<kernelrelease>`, `System.map` и `.config`, затем добавление пункта в `/boot/grub/grub.cfg`.
 
-На ft_linux:
+## Что сдаётся
+
+- `kern.log` — лог загрузки нового ядра (`dmesg`)
+- `.config` — итоговый файл конфигурации, с которым ядро собрано
+
+## Порядок выполнения на `ft_linux`
 
 ```bash
 scripts/build-kernel.sh torvalds
-# reboot в это ядро
+reboot
+```
+
+После выбора нового ядра в GRUB и загрузки:
+
+```bash
 assignment-00/collect.sh
 ```
 
-`collect.sh` сохраняет лог и `.config` только если `uname -r` совпадает с собранным релизом.
+`collect.sh` проверяет, что `uname -r` совпадает с собранным релизом, после чего сохраняет `kern.log` и `.config`.
 
-## На защите
+## Проверка
 
 ```bash
 uname -r
-# в версии должен быть LOCALVERSION_AUTO-суффикс из git
-zgrep -i localversion /proc/config.gz 2>/dev/null || grep LOCALVERSION_AUTO assignment-00/.config
+grep CONFIG_LOCALVERSION_AUTO assignment-00/.config
+head -n 20 assignment-00/kern.log
 ```
-
-## Скрипты
-
-- [`scripts/build-kernel.sh torvalds`](SCRIPTS.md#build-kernelsh) — клонирует дерево Линуса, собирает, ставит, добавляет GRUB.
-- [`assignment-00/collect.sh`](SCRIPTS.md#assignment-00collectsh--assignment-02collectsh--assignment-06collectsh) — после reboot пишет `.config` и `kern.log`, только если `uname -r` совпал.

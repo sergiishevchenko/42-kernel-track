@@ -4,13 +4,13 @@
 
 The module from assignment 01 must load automatically when any USB keyboard is plugged in, via hotplug (udev / kmod).
 
-## Subject requirements
+## Requirements
 
 - Updated module code.
 - A rules file for your system.
 - Proof that the module loads on hotplug.
 
-Hint in the subject: LDD3, chapter 14.
+Reference: LDD3, chapter 14.
 
 ## Turn in
 
@@ -46,7 +46,3 @@ assignment-04/proof.sh
 
 Plug in a USB keyboard (or emulated one) and show in `dmesg` / `lsmod` that `main` loaded without a manual `insmod`.
 
-## Scripts
-
-- [`assignment-04/proof.sh`](SCRIPTS.md#assignment-04proofsh) — install module + udev, USB keyboard hotplug, writes `proof.log`.
-- [`scripts/build-all-modules.sh`](SCRIPTS.md#build-all-modulessh) — build only, no proof.

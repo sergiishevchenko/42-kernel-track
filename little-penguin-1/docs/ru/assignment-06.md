@@ -1,39 +1,44 @@
-# Assignment 06 — linux-next
+# Assignment 06 — сборка и загрузка `linux-next`
 
 ## Цель
 
-Собрать и загрузиться с актуальным деревом **linux-next** (ежедневный интеграционный снимок для следующего merge window).
+Клонировать актуальное интеграционное дерево **linux-next**, собрать ядро, установить его в `/boot` и GRUB, загрузиться в него и сохранить лог загрузки (`kern.log`).
 
-## Требования сабджекта
+## Теория
 
-- Скачать latest linux-next.
-- Собрать и загрузиться.
-- Сдать boot log.
+### Что такое `linux-next`
+В процессе разработки ядра Linux подсистемные мейнтейнеры (сеть, ФС, USB, архитектура x86 и т.д.) держат свои Git-ветки с изменениями для **следующего** merge window.
 
-Подсказка: `Documentation/development-process/` в исходниках ядра.
+Каждый рабочий день Стивен Ротвелл автоматически сливает все эти ~300 веток в одно дерево — **`linux-next`** (`git://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git`) и ставит тег вида `next-YYYYMMDD`.
 
-## Что сдавать
+### Зачем нужен `linux-next`
+- Раннее выявление конфликтов слияния между разными подсистемами до того, как патчи попадут к Линусу Торвальдсу.
+- Тестирование нового кода разработчиками и автоматическими фермами (kernelci, syzbot).
+- Разработка новых патчей и модулей против самых свежих внутренних API ядра.
 
-- `kern.log`
+Дерево `linux-next` полезно сохранить на диске и после выполнения задания: оно используется для дальнейших экспериментов с ядром.
 
-## Как сделано в репо
+## Что сдаётся
+
+- `kern.log` — лог загрузки ядра `linux-next`
+
+## Порядок выполнения на `ft_linux`
 
 ```bash
 scripts/build-kernel.sh linux-next
-# reboot
+reboot
+```
+
+После выбора `linux-next` в GRUB и загрузки:
+
+```bash
 assignment-06/collect.sh
 ```
 
-Каталог linux-next не удалять — сабджект говорит, что дерево ещё понадобится.
-
-## На защите
+## Проверка
 
 ```bash
 uname -r
-# версия должна отражать next-сборку
+# 6.x.y-next-YYYYMMDD...
+head -n 20 assignment-06/kern.log
 ```
-
-## Скрипты
-
-- [`scripts/build-kernel.sh linux-next`](SCRIPTS.md#build-kernelsh) — клон/сборка linux-next + GRUB.
-- [`assignment-06/collect.sh`](SCRIPTS.md#assignment-00collectsh--assignment-02collectsh--assignment-06collectsh) — после reboot пишет `kern.log`.

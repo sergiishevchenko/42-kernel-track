@@ -4,7 +4,7 @@
 
 Turn the hello module into a misc character device.
 
-## Subject requirements
+## Requirements
 
 - Misc device with a **dynamic** minor.
 - Node: `/dev/fortytwo`.
@@ -41,6 +41,3 @@ cat /dev/fortytwo
 
 Show `/dev/fortytwo`, a successful write of the login, and an error on wrong data.
 
-## Scripts
-
-- [`assignment-05/proof.sh`](SCRIPTS.md#assignment-05proofsh) — tests `/dev/fortytwo` as user `penguin`, writes `proof.log`.

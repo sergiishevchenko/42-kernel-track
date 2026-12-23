@@ -4,7 +4,7 @@
 
 Bring the given C file in line with [Documentation/CodingStyle](https://www.kernel.org/doc/html/latest/process/coding-style.html).
 
-## Subject requirements
+## Requirements
 
 - Fix style (8-wide tabs, braces, spacing, includes, `__init`/`__exit`, etc.).
 - Submit the updated file.
@@ -15,7 +15,7 @@ Bring the given C file in line with [Documentation/CodingStyle](https://www.kern
 
 ## What we fixed in this repo
 
-The subject sample was broken in style and loop logic. In `fixed.c`:
+The original sample was broken in style and loop logic. In `fixed.c`:
 
 - include order, `static`, `__init` / `__exit`
 - tabs, K&R braces
@@ -27,6 +27,3 @@ The subject sample was broken in style and loop logic. In `fixed.c`:
 
 You can run `scripts/checkpatch.pl` from a kernel tree against `fixed.c`.
 
-## Scripts
-
-No project script: turn in `fixed.c`. Style can be checked with `scripts/checkpatch.pl` from a kernel tree.

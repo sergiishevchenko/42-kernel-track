@@ -1,15 +1,25 @@
-# Assignment 09 — `/proc/mymounts`
+# Assignment 09 — виртуальный файл `/proc/mymounts`
 
 ## Цель
 
-Модуль, который выводит точки монтирования и связанные имена через `/proc/mymounts`.
+Написать модуль ядра, создающий виртуальный файл `/proc/mymounts`, при чтении которого выводятся все текущие точки монтирования пространства имён (mount namespace) в формате `<имя> <путь>`.
 
-## Требования сабджекта
+## Теория
 
-Пример:
+### Файловая система `procfs` и `seq_file`
+- **`procfs`** (`/proc`) — виртуальная файловая система ядра для экспорта информации о процессах и состоянии системы.
+- **`seq_file`** — стандартный API ядра для безопасного вывода текстовых данных произвольного размера в `/proc` (автоматически обрабатывает разбиение на буферы и пагинацию при `read()`).
+- **`proc_create_single("mymounts", 0444, NULL, mymounts_show)`** — регистрирует файл `/proc/mymounts` с функцией генерации вывода `mymounts_show(struct seq_file *m, void *v)`. При выгрузке модуля вызывается `remove_proc_entry("mymounts", NULL)`.
 
+### Как ядро хранит точки монтирования
+В Linux VFS каждое монтирование представлено внутренней структурой `struct mount` (определена в `fs/mount.h` дерева исходников ядра):
+- текущее пространство имён монтирований доступно через `current->nsproxy->mnt_ns`;
+- список смонтированных ФС обходится по внутреннему списку/дереву `struct mount`;
+- путь монтирования в системе получается через `d_path(&path, buf, PAGE_SIZE)`;
+- для корневого монтирования `/` выводится имя `root`, для остальных — имя устройства/источника (`mnt_devname`).
+
+Пример вывода:
 ```text
-$> cat /proc/mymounts
 root /
 sys /sys
 proc /proc
@@ -17,33 +27,18 @@ run /run
 dev /dev
 ```
 
-Сдать исходник модуля и `Makefile`.
-
-Подсказки: mount points, directory listing, linked list traversal в ядре.
-
-## Что сдавать
+## Что сдаётся
 
 - `main.c`
 - `Makefile`
 
-## Как сделано в репо
-
-- `proc_create_single("mymounts", ...)`
-- Обход дерева `struct mount` от `current->fs` root
-- Формат: `root <path>` для корня, иначе `<mountpoint_name> <path>`
-
-Нужен доступ к внутреннему `fs/mount.h` (в репо — через include stubs / ядро на ft_linux).
-
-## На защите
+## Сборка и проверка
 
 ```bash
+cd assignment-09
+make
 sudo insmod main.ko
 cat /proc/mymounts
-# сравнить с mount / findmnt
+mount | head
 sudo rmmod main
 ```
-
-## Скрипты
-
-- [`scripts/build-all-modules.sh`](SCRIPTS.md#build-all-modulessh) — собирает и этот модуль.
-- [`scripts/test-module.sh assignment-09`](SCRIPTS.md#test-modulesh) — load/unload; `/proc/mymounts` смотри вручную через `cat`.

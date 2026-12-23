@@ -4,13 +4,13 @@
 
 Fix the given broken module: coding style **and** behaviour.
 
-## Subject requirements
+## Requirements
 
 - Match Linux coding style.
 - Fix the logic (the sample is full of bugs).
 - Submit `fixed.c`.
 
-The subject deliberately does not explain what the code should do — that is part of the task.
+Understanding what the broken code is supposed to do is part of the task.
 
 ## Turn in
 
@@ -40,6 +40,3 @@ cat /dev/reverse
 # olleh
 ```
 
-## Scripts
-
-No project script: turn in `fixed.c`. For a manual check, build it as a module using a Makefile from a neighbouring assignment.
