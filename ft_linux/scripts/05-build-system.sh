@@ -1027,6 +1027,7 @@ build_procps() {
     pkg_begin "procps-ng" || return 0
     extract_src "procps-ng-*"
     enter_src "procps-ng"
+    sed -i '1i #include <stdbool.h>' src/watch.c
     ./configure --prefix=/usr --docdir=/usr/share/doc/procps-ng --disable-static --disable-kill --with-systemd=no
     make $MAKEFLAGS
     make install
