@@ -486,7 +486,7 @@ build_dejavu_fonts() {
 }
 
 build_xorg_input_conf() {
-    pkg_begin "xorg-conf-v4" || return 0
+    pkg_begin "xorg-conf-v5" || return 0
     rm -f /etc/X11/xorg.conf.d/00-input.conf
     local kbd_ev mouse_ev
     kbd_ev=$(awk '/^H: Handlers=/ && /kbd/ && /leds/ {for(i=1;i<=NF;i++){sub(/^Handlers=/,"",$i); if($i~/^event[0-9]+$/){print $i; exit}}}' /proc/bus/input/devices)
@@ -527,7 +527,7 @@ Section "ServerLayout"
 EndSection
 EOF
     log "Configured Xorg: vesa screen, keyboard=${kbd_ev}, mouse=${mouse_ev}"
-    pkg_end "xorg-conf-v4"
+    pkg_end "xorg-conf-v5"
 }
 
 install_xinitrc() {
