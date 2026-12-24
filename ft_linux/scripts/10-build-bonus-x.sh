@@ -485,6 +485,41 @@ build_dejavu_fonts() {
     pkg_end "dejavu-fonts"
 }
 
+build_xorg_evdev_conf() {
+    pkg_begin "xorg-evdev-conf" || return 0
+    mkdir -pv /etc/X11/xorg.conf.d
+    local kbd_ev mouse_ev
+    kbd_ev=$(awk '/Handlers=.*kbd/{for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
+    mouse_ev=$(awk '/Handlers=.*mouse/{for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
+    kbd_ev="${kbd_ev:-event0}"
+    mouse_ev="${mouse_ev:-event1}"
+    cat > /etc/X11/xorg.conf.d/10-evdev.conf << EOF
+Section "ServerFlags"
+    Option "AutoAddDevices" "false"
+EndSection
+
+Section "InputDevice"
+    Identifier "Keyboard0"
+    Driver "evdev"
+    Option "Device" "/dev/input/${kbd_ev}"
+EndSection
+
+Section "InputDevice"
+    Identifier "Mouse0"
+    Driver "evdev"
+    Option "Device" "/dev/input/${mouse_ev}"
+EndSection
+
+Section "ServerLayout"
+    Identifier "DefaultLayout"
+    InputDevice "Keyboard0" "CoreKeyboard"
+    InputDevice "Mouse0" "CorePointer"
+EndSection
+EOF
+    log "Configured Xorg input: kbd=/dev/input/${kbd_ev} mouse=/dev/input/${mouse_ev}"
+    pkg_end "xorg-evdev-conf"
+}
+
 install_xinitrc() {
     pkg_begin "xinitrc" || return 0
     mkdir -pv /etc/X11/xinit /root
@@ -525,7 +560,7 @@ PACKAGES=(
     mkfontscale bdftopcf
     encodings font-alias font-misc-misc font-cursor-misc
     dejavu-fonts
-    xterm dwm xinitrc
+    xterm dwm xorg-evdev-conf xinitrc
 )
 
 if [ "$LIST_ONLY" -eq 1 ]; then
