@@ -489,8 +489,8 @@ build_xorg_input_conf() {
     pkg_begin "xorg-conf-v4" || return 0
     rm -f /etc/X11/xorg.conf.d/00-input.conf
     local kbd_ev mouse_ev
-    kbd_ev=$(awk '/^H: Handlers=/ && /kbd/ && /leds/ {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
-    mouse_ev=$(awk 'BEGIN{m=0} /^N: .*Mouse/{m=1} /^H: Handlers=/ && m {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
+    kbd_ev=$(awk '/^H: Handlers=/ && /kbd/ && /leds/ {for(i=1;i<=NF;i++){sub(/^Handlers=/,"",$i); if($i~/^event[0-9]+$/){print $i; exit}}}' /proc/bus/input/devices)
+    mouse_ev=$(awk 'BEGIN{m=0} /^N: .*Mouse/{m=1} /^H: Handlers=/ && m {for(i=1;i<=NF;i++){sub(/^Handlers=/,"",$i); if($i~/^event[0-9]+$/){print $i; exit}}}' /proc/bus/input/devices)
     [ -n "$kbd_ev" ] || error "Keyboard device not found in /proc/bus/input/devices"
     [ -n "$mouse_ev" ] || error "Mouse device not found in /proc/bus/input/devices"
     cat > /etc/X11/xorg.conf << EOF
