@@ -493,7 +493,6 @@ build_xorg_input_conf() {
     kbd_ev=$(awk '/^H: Handlers=/ && /kbd/ && /leds/ {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
     mouse_ev=$(awk '/^H: Handlers=/ && /mouse/ {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
     [ -n "$kbd_ev" ] || error "Keyboard event device not found in /proc/bus/input/devices"
-    [ -n "$mouse_ev" ] || error "Mouse event device not found in /proc/bus/input/devices"
     cat > /etc/X11/xorg.conf.d/10-input.conf << EOF
 Section "ServerFlags"
     Option "AutoAddDevices" "false"
@@ -505,6 +504,9 @@ Section "InputDevice"
     Option "Device" "/dev/input/${kbd_ev}"
     Option "CoreKeyboard"
 EndSection
+EOF
+    if [ -n "$mouse_ev" ]; then
+        cat >> /etc/X11/xorg.conf.d/10-input.conf << EOF
 
 Section "InputDevice"
     Identifier "Mouse0"
@@ -513,7 +515,8 @@ Section "InputDevice"
     Option "CorePointer"
 EndSection
 EOF
-    log "Configured Xorg input: kbd=/dev/input/${kbd_ev} mouse=/dev/input/${mouse_ev}"
+    fi
+    log "Configured Xorg input: kbd=/dev/input/${kbd_ev} mouse=${mouse_ev:-none}"
     pkg_end "xorg-input-conf"
 }
 
