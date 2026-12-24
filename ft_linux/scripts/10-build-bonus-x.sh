@@ -486,38 +486,27 @@ build_dejavu_fonts() {
 }
 
 build_xorg_input_conf() {
-    pkg_begin "xorg-input-conf" || return 0
-    mkdir -pv /etc/X11/xorg.conf.d
-    rm -f /etc/X11/xorg.conf.d/10-evdev.conf
-    local kbd_ev mouse_ev
-    kbd_ev=$(awk '/^H: Handlers=/ && /kbd/ && /leds/ {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
-    mouse_ev=$(awk '/^H: Handlers=/ && /mouse/ {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
-    [ -n "$kbd_ev" ] || error "Keyboard event device not found in /proc/bus/input/devices"
-    cat > /etc/X11/xorg.conf.d/10-input.conf << EOF
-Section "ServerFlags"
-    Option "AutoAddDevices" "false"
-EndSection
-
-Section "InputDevice"
-    Identifier "Keyboard0"
-    Driver "evdev"
-    Option "Device" "/dev/input/${kbd_ev}"
-    Option "CoreKeyboard"
-EndSection
-EOF
-    if [ -n "$mouse_ev" ]; then
-        cat >> /etc/X11/xorg.conf.d/10-input.conf << EOF
-
-Section "InputDevice"
-    Identifier "Mouse0"
-    Driver "evdev"
-    Option "Device" "/dev/input/${mouse_ev}"
-    Option "CorePointer"
-EndSection
-EOF
-    fi
-    log "Configured Xorg input: kbd=/dev/input/${kbd_ev} mouse=${mouse_ev:-none}"
-    pkg_end "xorg-input-conf"
+    pkg_begin "xorg-server-udev" || return 0
+    rm -f /etc/X11/xorg.conf.d/10-evdev.conf /etc/X11/xorg.conf.d/10-input.conf
+    extract_src "xorg-server-*"
+    enter_src "xorg-server"
+    ./configure $XORG_CONFIG \
+        --with-xkb-path=/usr/share/X11/xkb \
+        --with-xkb-output=/var/lib/xkb \
+        --enable-suid-wrapper \
+        --enable-config-udev \
+        --disable-systemd-logind \
+        --disable-config-hal \
+        --disable-glamor \
+        --enable-xorg \
+        --disable-xephyr \
+        --disable-xvfb \
+        --disable-xnest \
+        --disable-dmx
+    make $MAKEFLAGS
+    make install
+    clean_src "xorg-server"
+    pkg_end "xorg-server-udev"
 }
 
 install_xinitrc() {
