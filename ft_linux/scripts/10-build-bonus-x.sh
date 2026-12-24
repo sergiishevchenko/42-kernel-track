@@ -244,6 +244,28 @@ build_libpciaccess() {
 build_libxkbfile() { xorg_autotools "libxkbfile"; }
 build_libxshmfence() { xorg_autotools "libxshmfence"; }
 
+build_libudev_pc() {
+    pkg_begin "libudev-pc" || return 0
+    if [ ! -f /usr/lib/pkgconfig/libudev.pc ]; then
+        cat > /usr/lib/pkgconfig/libudev.pc << 'EOF'
+prefix=/usr
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: libudev
+Description: Library to access udev device information
+Version: 257
+Libs: -L${libdir} -ludev
+Cflags: -I${includedir}
+EOF
+    fi
+    pkg_end "libudev-pc"
+}
+
+build_mkfontscale() { xorg_autotools "mkfontscale"; }
+build_bdftopcf() { xorg_autotools "bdftopcf"; }
+
 build_libxcvt() {
     pkg_begin "libxcvt" || return 0
     extract_src "libxcvt-*"
@@ -290,7 +312,7 @@ build_libdrm() {
     enter_src "libdrm"
     mkdir -pv build && cd build
     meson setup --prefix=/usr --buildtype=release \
-        -Dudev=true -Dvalgrind=disabled ..
+        -Dudev=false -Dvalgrind=disabled ..
     ninja
     ninja install
     clean_src "libdrm"
@@ -487,8 +509,9 @@ PACKAGES=(
     pixman libdrm mesa libepoxy
     xkbcomp setxkbmap xauth xkeyboard-config
     libevdev mtdev
-    xorg-server xf86-input-evdev xf86-video-vesa
+    xorg-server libudev-pc xf86-input-evdev xf86-video-vesa
     xinit
+    mkfontscale bdftopcf
     encodings font-alias font-misc-misc font-cursor-misc
     xterm dwm xinitrc
 )
