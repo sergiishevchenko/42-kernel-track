@@ -502,11 +502,6 @@ EndSection
 Section "Screen"
     Identifier "Screen0"
     Device "VideoCard0"
-    DefaultDepth 24
-    SubSection "Display"
-        Depth 24
-        Modes "1024x768" "800x600"
-    EndSubSection
 EndSection
 
 Section "InputDevice"
