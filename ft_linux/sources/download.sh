@@ -5,10 +5,14 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SOURCES_DIR="$SCRIPT_DIR"
 
 MODE="mandatory"
-if [ "${1:-}" = "--bonus" ]; then
-    MODE="bonus"
-    shift
-fi
+INSECURE=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --bonus) MODE="bonus"; shift ;;
+        --insecure) INSECURE=1; shift ;;
+        *) echo "Unknown option: $1"; exit 1 ;;
+    esac
+done
 
 if [ "$MODE" = "bonus" ]; then
     WGET_LIST="$SCRIPT_DIR/bonus-wget-list.txt"
@@ -28,6 +32,9 @@ warn()  { echo -e "${YELLOW}[!]${NC} $*"; }
 error() { echo -e "${RED}[-]${NC} $*"; }
 
 WGET_OPTS=(--prefer-family=IPv4 --continue --tries=3 --timeout=120 --waitretry=5)
+if [ "$INSECURE" -eq 1 ]; then
+    WGET_OPTS+=(--no-check-certificate)
+fi
 
 LFS_MIRRORS=(
     "https://mirror.koddos.net/lfs/lfs-packages/12.4"

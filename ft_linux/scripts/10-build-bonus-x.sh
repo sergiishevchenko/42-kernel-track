@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 SOURCES="${SOURCES:-/sources}"
-STATE_FILE="${STATE_FILE:-/tmp/ft_linux_bonus_x.state}"
+STATE_FILE="${STATE_FILE:-/root/.ft_linux_bonus_x.state}"
 export SOURCES STATE_FILE
 export MAKEFLAGS="${MAKEFLAGS:--j$(nproc)}"
 export XORG_PREFIX="${XORG_PREFIX:-/usr}"
@@ -205,9 +205,17 @@ build_fontconfig() {
     pkg_begin "fontconfig" || return 0
     extract_src "fontconfig-*"
     enter_src "fontconfig"
-    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-docs --docdir=/usr/share/doc/fontconfig
-    make $MAKEFLAGS
-    make install
+    if [ -x configure ]; then
+        ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-docs --docdir=/usr/share/doc/fontconfig
+        make $MAKEFLAGS
+        make install
+    else
+        mkdir -pv build && cd build
+        meson setup --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
+            --buildtype=release -Ddoc=disabled -Dtests=disabled ..
+        ninja
+        ninja install
+    fi
     clean_src "fontconfig"
     pkg_end "fontconfig"
 }
@@ -235,6 +243,34 @@ build_libpciaccess() {
 
 build_libxkbfile() { xorg_autotools "libxkbfile"; }
 build_libxshmfence() { xorg_autotools "libxshmfence"; }
+
+build_libxcvt() {
+    pkg_begin "libxcvt" || return 0
+    extract_src "libxcvt-*"
+    enter_src "libxcvt"
+    mkdir -pv build && cd build
+    meson setup --prefix=$XORG_PREFIX --buildtype=release ..
+    ninja
+    ninja install
+    clean_src "libxcvt"
+    pkg_end "libxcvt"
+}
+
+python_module() {
+    local name="$1"
+    pkg_begin "$name" || return 0
+    extract_src "${name}-*"
+    enter_src "$name"
+    pip3 install --no-deps --no-build-isolation --no-index --root-user-action=ignore .
+    clean_src "$name"
+    pkg_end "$name"
+}
+
+build_mako() { python_module "mako"; }
+build_pyyaml() {
+    export PYYAML_FORCE_LIBYAML=0
+    python_module "pyyaml"
+}
 
 build_pixman() {
     pkg_begin "pixman" || return 0
@@ -274,10 +310,8 @@ build_mesa() {
         -Dgbm=disabled \
         -Degl=disabled \
         -Dllvm=disabled \
-        -Dshared-glapi=enabled \
         -Dgles1=disabled \
         -Dgles2=disabled \
-        -Dosmesa=false \
         -Dvalgrind=disabled \
         -Dlibunwind=disabled \
         -Dxmlconfig=disabled \
@@ -345,6 +379,7 @@ build_xorg_server() {
         --enable-suid-wrapper \
         --disable-systemd-logind \
         --disable-config-hal \
+        --disable-glamor \
         --enable-xorg \
         --disable-xephyr \
         --disable-xvfb \
@@ -442,17 +477,19 @@ EOF
 
 PACKAGES=(
     xorg-env
-    util-macros xorgproto libXau libXdmcp xcb-proto libxcb
+    util-macros xorgproto font-util libXau libXdmcp xcb-proto libxcb
     xtrans libX11 libXext libICE libSM libXt libXmu libXpm libXaw
     libXfixes libXcomposite libXrender libXcursor libXdamage
     libfontenc libpng freetype fontconfig libXfont2 libXft
     libXi libXinerama libXrandr libXres libXtst libXv libXxf86vm
-    libpciaccess libxkbfile libxshmfence
-    pixman libdrm mesa libepoxy xkeyboard-config
+    libpciaccess libxkbfile libxshmfence libxcvt
+    mako pyyaml
+    pixman libdrm mesa libepoxy
+    xkbcomp setxkbmap xauth xkeyboard-config
     libevdev mtdev
     xorg-server xf86-input-evdev xf86-video-vesa
-    xkbcomp setxkbmap xauth xinit
-    font-util encodings font-alias font-misc-misc font-cursor-misc
+    xinit
+    encodings font-alias font-misc-misc font-cursor-misc
     xterm dwm xinitrc
 )
 
