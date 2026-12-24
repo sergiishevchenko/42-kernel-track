@@ -60,3 +60,4 @@ https://www.x.org/pub/individual/font/font-misc-misc-1.1.3.tar.xz
 https://www.x.org/pub/individual/font/font-cursor-misc-1.0.4.tar.xz
 https://invisible-mirror.net/archives/xterm/xterm-401.tgz
 https://dl.suckless.org/dwm/dwm-6.5.tar.gz
+https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2

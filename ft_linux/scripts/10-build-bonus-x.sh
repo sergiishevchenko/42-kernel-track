@@ -474,6 +474,17 @@ build_dwm() {
     pkg_end "dwm"
 }
 
+build_dejavu_fonts() {
+    pkg_begin "dejavu-fonts" || return 0
+    extract_src "dejavu-fonts-ttf-*"
+    enter_src "dejavu-fonts-ttf"
+    install -v -d -m755 /usr/share/fonts/dejavu
+    install -v -m644 ttf/*.ttf /usr/share/fonts/dejavu
+    fc-cache -f
+    clean_src "dejavu-fonts-ttf"
+    pkg_end "dejavu-fonts"
+}
+
 install_xinitrc() {
     pkg_begin "xinitrc" || return 0
     mkdir -pv /etc/X11/xinit /root
@@ -513,6 +524,7 @@ PACKAGES=(
     xinit
     mkfontscale bdftopcf
     encodings font-alias font-misc-misc font-cursor-misc
+    dejavu-fonts
     xterm dwm xinitrc
 )
 
