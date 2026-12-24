@@ -486,27 +486,17 @@ build_dejavu_fonts() {
 }
 
 build_xorg_input_conf() {
-    pkg_begin "xorg-server-udev" || return 0
+    pkg_begin "xorg-input-conf-v3" || return 0
+    mkdir -pv /etc/X11/xorg.conf.d
     rm -f /etc/X11/xorg.conf.d/10-evdev.conf /etc/X11/xorg.conf.d/10-input.conf
-    extract_src "xorg-server-*"
-    enter_src "xorg-server"
-    ./configure $XORG_CONFIG \
-        --with-xkb-path=/usr/share/X11/xkb \
-        --with-xkb-output=/var/lib/xkb \
-        --enable-suid-wrapper \
-        --enable-config-udev \
-        --disable-systemd-logind \
-        --disable-config-hal \
-        --disable-glamor \
-        --enable-xorg \
-        --disable-xephyr \
-        --disable-xvfb \
-        --disable-xnest \
-        --disable-dmx
-    make $MAKEFLAGS
-    make install
-    clean_src "xorg-server"
-    pkg_end "xorg-server-udev"
+    cat > /etc/X11/xorg.conf.d/00-input.conf << 'EOF'
+Section "ServerFlags"
+    Option "AutoAddDevices" "false"
+    Option "AllowEmptyInput" "false"
+EndSection
+EOF
+    log "Configured Xorg: legacy keyboard+mouse input (no udev)"
+    pkg_end "xorg-input-conf-v3"
 }
 
 install_xinitrc() {
