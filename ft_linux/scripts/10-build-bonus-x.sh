@@ -486,17 +486,53 @@ build_dejavu_fonts() {
 }
 
 build_xorg_input_conf() {
-    pkg_begin "xorg-input-conf-v3" || return 0
-    mkdir -pv /etc/X11/xorg.conf.d
-    rm -f /etc/X11/xorg.conf.d/10-evdev.conf /etc/X11/xorg.conf.d/10-input.conf
-    cat > /etc/X11/xorg.conf.d/00-input.conf << 'EOF'
-Section "ServerFlags"
-    Option "AutoAddDevices" "false"
-    Option "AllowEmptyInput" "false"
+    pkg_begin "xorg-conf-v4" || return 0
+    rm -f /etc/X11/xorg.conf.d/00-input.conf
+    local kbd_ev mouse_ev
+    kbd_ev=$(awk '/^H: Handlers=/ && /kbd/ && /leds/ {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
+    mouse_ev=$(awk 'BEGIN{m=0} /^N: .*Mouse/{m=1} /^H: Handlers=/ && m {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
+    [ -n "$kbd_ev" ] || error "Keyboard device not found in /proc/bus/input/devices"
+    [ -n "$mouse_ev" ] || error "Mouse device not found in /proc/bus/input/devices"
+    cat > /etc/X11/xorg.conf << EOF
+Section "Device"
+    Identifier "VideoCard0"
+    Driver "vesa"
+EndSection
+
+Section "Screen"
+    Identifier "Screen0"
+    Device "VideoCard0"
+    DefaultDepth 24
+    SubSection "Display"
+        Depth 24
+        Modes "1024x768" "800x600"
+    EndSubSection
+EndSection
+
+Section "InputDevice"
+    Identifier "Keyboard0"
+    Driver "evdev"
+    Option "Device" "/dev/input/${kbd_ev}"
+    Option "CoreKeyboard"
+    Option "XkbLayout" "us"
+EndSection
+
+Section "InputDevice"
+    Identifier "Mouse0"
+    Driver "evdev"
+    Option "Device" "/dev/input/${mouse_ev}"
+    Option "CorePointer"
+EndSection
+
+Section "ServerLayout"
+    Identifier "DefaultLayout"
+    Screen 0 "Screen0" 0 0
+    InputDevice "Keyboard0" "CoreKeyboard"
+    InputDevice "Mouse0" "CorePointer"
 EndSection
 EOF
-    log "Configured Xorg: legacy keyboard+mouse input (no udev)"
-    pkg_end "xorg-input-conf-v3"
+    log "Configured Xorg: vesa screen, keyboard=${kbd_ev}, mouse=${mouse_ev}"
+    pkg_end "xorg-conf-v4"
 }
 
 install_xinitrc() {
