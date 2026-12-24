@@ -485,15 +485,16 @@ build_dejavu_fonts() {
     pkg_end "dejavu-fonts"
 }
 
-build_xorg_evdev_conf() {
-    pkg_begin "xorg-evdev-conf" || return 0
+build_xorg_input_conf() {
+    pkg_begin "xorg-input-conf" || return 0
     mkdir -pv /etc/X11/xorg.conf.d
+    rm -f /etc/X11/xorg.conf.d/10-evdev.conf
     local kbd_ev mouse_ev
-    kbd_ev=$(awk '/Handlers=.*kbd/{for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
-    mouse_ev=$(awk '/Handlers=.*mouse/{for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
-    kbd_ev="${kbd_ev:-event0}"
-    mouse_ev="${mouse_ev:-event1}"
-    cat > /etc/X11/xorg.conf.d/10-evdev.conf << EOF
+    kbd_ev=$(awk '/^H: Handlers=/ && /kbd/ && /leds/ {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
+    mouse_ev=$(awk '/^H: Handlers=/ && /mouse/ {for(i=1;i<=NF;i++) if($i~/^event[0-9]+$/){print $i; exit}}' /proc/bus/input/devices)
+    [ -n "$kbd_ev" ] || error "Keyboard event device not found in /proc/bus/input/devices"
+    [ -n "$mouse_ev" ] || error "Mouse event device not found in /proc/bus/input/devices"
+    cat > /etc/X11/xorg.conf.d/10-input.conf << EOF
 Section "ServerFlags"
     Option "AutoAddDevices" "false"
 EndSection
@@ -502,22 +503,18 @@ Section "InputDevice"
     Identifier "Keyboard0"
     Driver "evdev"
     Option "Device" "/dev/input/${kbd_ev}"
+    Option "CoreKeyboard"
 EndSection
 
 Section "InputDevice"
     Identifier "Mouse0"
     Driver "evdev"
     Option "Device" "/dev/input/${mouse_ev}"
-EndSection
-
-Section "ServerLayout"
-    Identifier "DefaultLayout"
-    InputDevice "Keyboard0" "CoreKeyboard"
-    InputDevice "Mouse0" "CorePointer"
+    Option "CorePointer"
 EndSection
 EOF
     log "Configured Xorg input: kbd=/dev/input/${kbd_ev} mouse=/dev/input/${mouse_ev}"
-    pkg_end "xorg-evdev-conf"
+    pkg_end "xorg-input-conf"
 }
 
 install_xinitrc() {
@@ -560,7 +557,7 @@ PACKAGES=(
     mkfontscale bdftopcf
     encodings font-alias font-misc-misc font-cursor-misc
     dejavu-fonts
-    xterm dwm xorg-evdev-conf xinitrc
+    xterm dwm xorg-input-conf xinitrc
 )
 
 if [ "$LIST_ONLY" -eq 1 ]; then
